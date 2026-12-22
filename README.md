@@ -34,3 +34,9 @@ Testé sur Magento Open Source 2.4.8 et PHP 8.4. Les autres versions n'ont pas �
 | Reprendre le chantier | [Journal de reprise](docs/JOURNAL_REPRISE.md) |
 
 `docs/v031/` à `docs/v034/` et `docs/v040/LOT_*` sont des documents historiques.
+
+## Licence
+
+Copyright © nmarcy-del001. Module sous [licence MIT avec Commons Clause](LICENSE) : utilisation, modification et partage libres, y compris pour une boutique marchande, à condition de conserver la mention de l'auteur et la licence. Il est interdit de vendre le module, ou un service dont la valeur vient surtout de lui. Le code source est donc disponible, mais ce n'est pas une licence open source au sens de l'OSI.
+
+Les composants tiers du bundle gardent leur propre licence : voir [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
