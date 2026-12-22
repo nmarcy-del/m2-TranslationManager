@@ -1,0 +1,31 @@
+{
+  "version": "0.4.0",
+  "builder": "scripts/build_release_v040.py",
+  "source_sha256": {
+    "ui/.nvmrc": "d9f318747a126ce2247661af67852b185def7789492eabfad7bba322be087c33",
+    "ui/package-lock.json": "b627d74bac73950c903abb0ef3ae5c3144de152c897b767ea9b9246d67c4ba9e",
+    "ui/package.json": "515f5f158c120f2accb02452d4fce2efabe10a6cc839ce359d72a2b66091fe14",
+    "ui/src/compare.css": "cdb6ca2207547ae6e9c2e2e0295197dd40575afce5996176f9f6fd738b4f095d",
+    "ui/src/compare.tsx": "1a1b0a4bc5c52a9afcc2b4d05e2d0974ae2f02a4ff3809f027bc2cf4bbdccf9d",
+    "ui/src/export-sources.tsx": "427e870d2d16ba8d11d3645369e9a2254165707b3c7bdf6a7d006e0f4dc3d13d",
+    "ui/src/main.tsx": "c3165daa2d79ea5d561a3135fd432eabdff69a1ee2cb94ecdd1f2b6b743c0ac8",
+    "ui/src/maintenance.tsx": "9c7a7dda9b6d2f4641450c8d87226e80e14cdb4839f421f3103e5227da5e79f6",
+    "ui/src/style.css": "86146d05805d7bbdd960c223c4e9c8288aab8aa05547739fe5795674a5491697",
+    "ui/tests/build-contract.test.mjs": "3b936fe92e5b6af4ecd9c5758bd8af7a149a7f07efaacb13eba8a0bffdc985d6",
+    "ui/tests/compare-lot-b.test.mjs": "f1a5ba0d3c0d518e6bb7619fb57dfd72633c2a0a8c1a79437a0becb6378d52b8",
+    "ui/tests/compare-lot-c.test.mjs": "1560bccfbe332f4182084caf42a6c1615b1116c31456718c23ce03a5a765344e",
+    "ui/tests/source-contracts.test.mjs": "87142545f99a374277555911b773c3683f2956fdab50b21a1b20f2ff30855dd7",
+    "ui/tsconfig.json": "228eee57f55ff60e92fcb486ef349e5061aefc2089d13717003087b424e9356f",
+    "ui/vite.config.mjs": "58227327abe8ecc6ac1ccec244f9ee65503e195ef0364b532da965dc621ed4ab"
+  },
+  "independent_builds": [
+    {
+      "app.css": "27eb03a8c5790196f3b92b33470c85ece92307766fa82acd64de9e1f910f30ba",
+      "app.js": "6813fec940090ce50d728b0046862126574a2565735444a8174a7e2c277bf4d8"
+    },
+    {
+      "app.css": "27eb03a8c5790196f3b92b33470c85ece92307766fa82acd64de9e1f910f30ba",
+      "app.js": "6813fec940090ce50d728b0046862126574a2565735444a8174a7e2c277bf4d8"
+    }
+  ]
+}

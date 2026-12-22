@@ -1,0 +1,10 @@
+{
+  "Model/Indexer.php": "8d3c54988e56ab38695c2a80617a1045fd38ea12219d671b15977ea5b93502b3",
+  "Model/Inventory/AuditTranslator.php": "988aad9dcf854095744e5f1de236b05826d94d02d06e374b2b2a70bf87ecec97",
+  "Model/Inventory/PackSources.php": "1a3a12502ffaf655e38b5f7d0f48c95ceb6a5fe19b2ba347de9c30e5910fbfb8",
+  "Model/Inventory/Scanner.php": "2e32c20a12c2514fdedc9b82f3379d21b6f66c100be3f0f9d76294d751d37a2c",
+  "Model/RuntimeDictionary.php": "cbc6d5f0c4e93c65c2a2b3fa067343dc2ce99adf48d231aeeb162f8c01beecd9",
+  "Model/Scope.php": "a1d8725a22cea18e79c416389593f363ea96c83674aa9af55841fbca66fb1bab",
+  "Plugin/Translate.php": "d7ad705240455eabb0a7ac9ebd4082c6b04753c5535df8405bc324363fb38dd9",
+  "Catalog::value": "7a2eb5ca754bb454f1d6f02df23f8965ec62e5f3dc32874e87bd0ae625e35bdb"
+}

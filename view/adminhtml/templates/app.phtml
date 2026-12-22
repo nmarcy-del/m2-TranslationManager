@@ -1,0 +1,3 @@
+<?php /** @var \Del001\TranslationManager\Block\Adminhtml\App $block */ ?>
+<div id="del001-translation-manager" data-config="<?= $block->escapeHtmlAttr($block->config()) ?>"></div>
+<?= /* @noEscape */ $secureRenderer->renderTag('script', ['src'=>$block->getViewFileUrl('Del001_TranslationManager::app/app.js')], '', false) ?>

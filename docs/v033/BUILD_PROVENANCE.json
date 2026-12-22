@@ -1,0 +1,31 @@
+{
+  "version": "0.3.3",
+  "source": "provided V0.3.2 complete archive plus documented V0.3.3 lifecycle changes",
+  "node": "v24.22.1",
+  "npm": "11.9.0",
+  "platform": "linux",
+  "method": "two fresh temporary trees; npm ci and tsc --noEmit && vite build; byte hashes compared",
+  "source_sha256": {
+    "ui/package.json": "ff29545c6d2565818f9b553fcfe741b77948929c152d39a5fac439261301d7fc",
+    "ui/package-lock.json": "58949a2a1910d0255041c64e02583601b85dda89ec68b51a1c8e1b928325f12e",
+    "ui/vite.config.mjs": "58227327abe8ecc6ac1ccec244f9ee65503e195ef0364b532da965dc621ed4ab",
+    "ui/tsconfig.json": "228eee57f55ff60e92fcb486ef349e5061aefc2089d13717003087b424e9356f",
+    "ui/.nvmrc": "d9f318747a126ce2247661af67852b185def7789492eabfad7bba322be087c33",
+    "ui/tests/source-contracts.test.mjs": "66a7eb56ccdfffe1bda1a859dbfc1c420d9f7b9be7c7522ece570e746134cab1",
+    "ui/tests/build-contract.test.mjs": "b661ac08f4eec82bd90d98fa353d558d5b8a7c8fd6246e860b4739f79563075c",
+    "ui/src/maintenance.tsx": "9c7a7dda9b6d2f4641450c8d87226e80e14cdb4839f421f3103e5227da5e79f6",
+    "ui/src/main.tsx": "d6b96eb93292053a141cfc553df0563fa99af9a114cd19fb7a64d1d632973557",
+    "ui/src/style.css": "86146d05805d7bbdd960c223c4e9c8288aab8aa05547739fe5795674a5491697"
+  },
+  "independent_builds": [
+    {
+      "app.js": "6cfad4bc362c2871b2c96a3fbe357e1f6b75f86ff2df4d03866ba910dd75a099",
+      "app.css": "531a2510ec956442d19208c378cf875a5657740083d637fe17b69614be524f2c"
+    },
+    {
+      "app.js": "6cfad4bc362c2871b2c96a3fbe357e1f6b75f86ff2df4d03866ba910dd75a099",
+      "app.css": "531a2510ec956442d19208c378cf875a5657740083d637fe17b69614be524f2c"
+    }
+  ],
+  "assets_match": true
+}

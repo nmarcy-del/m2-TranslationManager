@@ -1,0 +1,140 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+  <table name="del001_tm_context" resource="default" engine="innodb" comment="Del001 translation context">
+    <column xsi:type="bigint" name="id" nullable="false" unsigned="true" identity="true"/>
+    <column xsi:type="varchar" name="scope_hash" nullable="false" length="64"/>
+    <column xsi:type="int" name="store_id" nullable="false" unsigned="true"/>
+    <column xsi:type="varchar" name="locale" nullable="false" length="20"/>
+    <column xsi:type="int" name="theme_id" nullable="false" unsigned="true"/>
+    <column xsi:type="varchar" name="area" nullable="false" length="20"/>
+    <column xsi:type="varchar" name="controller_module" nullable="false" length="128"/>
+    <column xsi:type="varchar" name="index_module" nullable="false" length="128" default=""/>
+    <column xsi:type="varchar" name="generation" nullable="false" length="64"/>
+    <column xsi:type="varchar" name="state" nullable="false" length="20"/>
+    <column xsi:type="text" name="error" nullable="true"/>
+    <column xsi:type="timestamp" name="indexed_at" nullable="true" on_update="false"/>
+    <constraint xsi:type="primary" referenceId="PRIMARY">
+      <column name="id"/>
+    </constraint>
+    <constraint xsi:type="unique" referenceId="TM_CONTEXT_U0">
+      <column name="scope_hash"/>
+      <column name="controller_module"/>
+      <column name="index_module"/>
+    </constraint>
+  </table>
+  <table name="del001_tm_entry" resource="default" engine="innodb" comment="Del001 translation entry">
+    <column xsi:type="bigint" name="id" nullable="false" unsigned="true" identity="true"/>
+    <column name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" xsi:type="timestamp"/>
+    <column name="js_deployed" nullable="false" xsi:type="smallint" default="0" unsigned="true"/><column name="native_js_value" nullable="true" xsi:type="text"/><column xsi:type="bigint" name="context_id" nullable="false" unsigned="true"/>
+    <column xsi:type="varchar" name="generation" nullable="false" length="64"/>
+    <column xsi:type="varchar" name="key_hash" nullable="false" length="64"/>
+    <column xsi:type="text" name="phrase" nullable="false"/>
+    <column xsi:type="text" name="native_value" nullable="true"/>
+    <column xsi:type="varchar" name="kind" nullable="false" length="8"/>
+    <column xsi:type="smallint" name="has_definition" nullable="false" unsigned="true"/>
+    <column xsi:type="smallint" name="conflict" nullable="false" unsigned="true"/>
+    <column xsi:type="mediumtext" name="sources" nullable="false"/>
+    <constraint xsi:type="primary" referenceId="PRIMARY">
+      <column name="id"/>
+    </constraint>
+    <constraint xsi:type="unique" referenceId="TM_ENTRY_U0">
+      <column name="context_id"/>
+      <column name="generation"/>
+      <column name="key_hash"/>
+    </constraint>
+    <index referenceId="TM_ENTRY_I0" indexType="btree">
+      <column name="context_id"/>
+      <column name="generation"/>
+      <column name="kind"/>
+    </index>
+  </table>
+  <table name="del001_tm_occurrence" resource="default" engine="innodb" comment="Del001 translation occurrence">
+    <column xsi:type="bigint" name="id" nullable="false" unsigned="true" identity="true"/>
+    <column name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" xsi:type="timestamp"/>
+    <column xsi:type="bigint" name="context_id" nullable="false" unsigned="true"/>
+    <column xsi:type="varchar" name="generation" nullable="false" length="64"/>
+    <column xsi:type="varchar" name="key_hash" nullable="false" length="64"/>
+    <column xsi:type="varchar" name="module" nullable="false" length="128"/>
+    <column xsi:type="varchar" name="category" nullable="false" length="32"/>
+    <column xsi:type="varchar" name="package" nullable="false" length="255"/>
+    <column xsi:type="text" name="path" nullable="false"/>
+    <column xsi:type="varchar" name="kind" nullable="false" length="8"/>
+    <constraint xsi:type="primary" referenceId="PRIMARY">
+      <column name="id"/>
+    </constraint>
+    <index referenceId="TM_OCCURRENCE_I0" indexType="btree">
+      <column name="context_id"/>
+      <column name="generation"/>
+      <column name="key_hash"/>
+    </index>
+    <index referenceId="TM_OCCURRENCE_I1" indexType="btree">
+      <column name="module"/>
+    </index>
+    <index referenceId="TM_OCCURRENCE_I2" indexType="btree">
+      <column name="category"/>
+    </index>
+  </table>
+  <table name="del001_tm_override" resource="default" engine="innodb" comment="Del001 translation override">
+    <column xsi:type="bigint" name="id" nullable="false" unsigned="true" identity="true"/>
+    <column xsi:type="varchar" name="scope_hash" nullable="false" length="64"/>
+    <column xsi:type="varchar" name="key_hash" nullable="false" length="64"/>
+    <column xsi:type="text" name="phrase" nullable="false"/>
+    <column xsi:type="text" name="value" nullable="false"/>
+    <column xsi:type="int" name="revision" nullable="false" unsigned="true"/>
+    <column xsi:type="smallint" name="is_deleted" nullable="false" unsigned="true"/>
+    <constraint xsi:type="primary" referenceId="PRIMARY">
+      <column name="id"/>
+    </constraint>
+    <constraint xsi:type="unique" referenceId="TM_OVERRIDE_U0">
+      <column name="scope_hash"/>
+      <column name="key_hash"/>
+    </constraint>
+  </table>
+  <table name="del001_tm_history" resource="default" engine="innodb" comment="Del001 translation history">
+    <column xsi:type="bigint" name="id" nullable="false" unsigned="true" identity="true"/>
+    <column xsi:type="varchar" name="scope_hash" nullable="false" length="64"/>
+    <column xsi:type="varchar" name="key_hash" nullable="false" length="64"/>
+    <column xsi:type="text" name="phrase" nullable="false"/>
+    <column xsi:type="text" name="old_value" nullable="true"/>
+    <column xsi:type="text" name="new_value" nullable="true"/>
+    <column xsi:type="int" name="revision" nullable="false" unsigned="true"/>
+    <column xsi:type="int" name="user_id" nullable="false" unsigned="true"/>
+    <column xsi:type="varchar" name="operation" nullable="false" length="32"/>
+    <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false"/>
+    <constraint xsi:type="primary" referenceId="PRIMARY">
+      <column name="id"/>
+    </constraint>
+    <index referenceId="TM_HISTORY_I0" indexType="btree">
+      <column name="scope_hash"/>
+      <column name="key_hash"/>
+    </index>
+  </table>
+  <table name="del001_tm_job" resource="default" engine="innodb" comment="Del001 translation job">
+    <column xsi:type="bigint" name="id" nullable="false" unsigned="true" identity="true"/>
+    <column xsi:type="int" name="user_id" nullable="false" unsigned="true"/>
+    <column xsi:type="varchar" name="kind" nullable="false" length="20"/>
+    <column xsi:type="varchar" name="state" nullable="false" length="20"/>
+    <column xsi:type="mediumtext" name="payload" nullable="false"/>
+    <column xsi:type="mediumtext" name="result" nullable="true"/>
+    <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false"/>
+    <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true"/>
+    <constraint xsi:type="primary" referenceId="PRIMARY">
+      <column name="id"/>
+    </constraint>
+    <index referenceId="TM_JOB_I0" indexType="btree">
+      <column name="state"/>
+      <column name="kind"/>
+    </index>
+  </table>
+  <table name="del001_tm_admin_preference" resource="default" engine="innodb" comment="Del001 per-admin display preferences">
+    <column xsi:type="int" name="admin_user_id" nullable="false" unsigned="true"/>
+    <column xsi:type="smallint" name="schema_version" nullable="false" unsigned="true"/>
+    <column xsi:type="int" name="revision" nullable="false" unsigned="true"/>
+    <column xsi:type="text" name="payload" nullable="false"/>
+    <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true"/>
+    <constraint xsi:type="primary" referenceId="PRIMARY">
+      <column name="admin_user_id"/>
+    </constraint>
+    <constraint xsi:type="foreign" referenceId="TM_ADMIN_PREF_USER_FK" table="del001_tm_admin_preference" column="admin_user_id" referenceTable="admin_user" referenceColumn="user_id" onDelete="CASCADE"/>
+  </table>
+</schema>

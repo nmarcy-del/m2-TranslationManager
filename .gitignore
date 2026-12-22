@@ -1,0 +1,5 @@
+/ui/node_modules/
+/qa/vendor/
+/var/
+*.log
+.DS_Store

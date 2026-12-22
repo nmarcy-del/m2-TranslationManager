@@ -1,0 +1,16 @@
+<?php
+declare(strict_types=1);
+namespace Del001\TranslationManager\Model\Workspace;
+/** Shared admission lock: requests, worker, CLI and maintenance cannot cross a purge. */
+class Gate
+{
+    private int $depth=0;
+    public function __construct(private \Magento\Framework\Lock\LockManagerInterface $locks) {}
+    public function run(callable $operation)
+    {
+        if ($this->depth) { return $operation(); }
+        if (!$this->locks->lock('del001_tm_workspace_ops',0)) { throw new \DomainException('Une opération Translation Manager est en cours. Réessayez après sa fin ; aucune purge effectuée.'); }
+        $this->depth++;
+        try { return $operation(); } finally { $this->depth--; $this->locks->unlock('del001_tm_workspace_ops'); }
+    }
+}
