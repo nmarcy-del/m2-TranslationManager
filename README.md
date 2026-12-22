@@ -19,6 +19,7 @@ Test√© sur Magento Open Source 2.4.8 et PHP 8.4. Les autres versions n'ont pas √
 ## Tests
 
     php qa/regressions_v040.php
+    php qa/snapshots_v040.php
     node --test ui/tests/*.mjs
 
 ## Documentation

@@ -11,11 +11,11 @@ Environnement : Magento Open Source 2.4.8, PHP 8.4, MariaDB 11.4, sessions Redis
 | 10 appels `jobs` pendant 2 lectures directes | PASS (6 erreurs 500 avant correction) |
 | Ancien et nouveau détail sur 20 clés réelles | PASS, 0 écart |
 | `node --test ui/tests/*.mjs` | PASS, 42/42 |
-| `php qa/regressions_v040.php` | PASS |
+| `php qa/regressions_v040.php`, `php qa/snapshots_v040.php` | PASS |
 
 ## Temps de la comparaison (CLI, avant optimisation du détail)
 
-| Clés par côté | Page | Détail | Mémoire max | Instantané par côté |
+| Clés par côté | Page | Détail | Mémoire max | JSON par côté |
 |---|---|---|---|---|
 | 1 000 | 0,24 s | 0,23 s | — | — |
 | 10 000 | 1,51 s | 1,25 s | 368 Mio | 18 Mio |
@@ -24,9 +24,19 @@ Environnement : Magento Open Source 2.4.8, PHP 8.4, MariaDB 11.4, sessions Redis
 
 La Store View réelle testée compte environ 10 000 clés. Les paliers supérieurs répliquent ce catalogue.
 
+## Stockage temporaire (vue réelle d'environ 10 000 clés)
+
+| | Avant | Après compression |
+|---|---|---|
+| Taille d'un instantané | 18,2 Mio | 5,1 Mio |
+| Instantanés dans le quota | 14 | environ 50 |
+| Écriture avec 12 instantanés présents | 4,33 s | 0,88 s |
+| Écriture avec 40 instantanés présents | impossible | 1,38 s |
+| Lecture | 0,14 s | 0,24 s |
+
 ## Limites connues
 
-- **Quota temporaire** : 256 Mio partagés par tous les administrateurs, conservés une heure. À 18 Mio par vue, 14 lectures directes ou 7 comparaisons dans l'heure le remplissent ; les suivantes reçoivent un 409.
+- **Quota temporaire** : 256 Mio partagés par tous les administrateurs, conservés une heure. À 5,1 Mio par vue, environ 50 lectures directes ou 25 comparaisons dans l'heure le remplissent ; les suivantes reçoivent un 409.
 - Au-delà de 25 000 clés par côté, prévoir plus de 756 Mio de `memory_limit` PHP.
 
 ## Non testé

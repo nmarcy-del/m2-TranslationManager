@@ -16,4 +16,4 @@ Procédure exécutée sur Magento 2.4.8 en installation neuve du module. La mise
 1. Maintenance activée, cron arrêté, jobs terminés ou annulés.
 2. Remettre le code V0.3.4 et relancer `setup:di:compile`.
 3. Avant tout `setup:upgrade` avec l'ancien code, sauvegarder `del001_tm_admin_preference` : le schéma déclaratif peut supprimer une table absente de `db_schema.xml`. Elle ne contient que des préférences d'affichage.
-4. Les comparaisons préparées en V0.4.0 sont perdues ; elles expirent en une heure.
+4. Vider `var/del001_translation_manager/workspaces/` avant de relancer l'ancien code. La V0.3.4 ne sait pas lire les instantanés compressés : elle les garderait indéfiniment et ils occuperaient le quota. Ce dossier ne contient que des aperçus temporaires.

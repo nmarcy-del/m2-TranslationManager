@@ -11,8 +11,8 @@
 
 ## État évolutif (22/12/2026)
 
-- V0.4.0 installée et testée sur Magento 2.4.8, cinq défauts corrigés : voir `docs/v040/CHANGES.md` et `docs/v040/TEST_REPORT.md`.
+- V0.4.0 installée et testée sur Magento 2.4.8, six défauts corrigés : voir `docs/v040/CHANGES.md` et `docs/v040/TEST_REPORT.md`.
 - Instance de test modifiée : module installé et activé, `nginx.conf` vide reconstruit depuis le modèle, Store View `tm_recette_fr` conservée. Sauvegardes d'avant dans `backups/tm040-*`.
-- À décider : le quota de 256 Mio, saturé par 14 lectures directes en une heure. Piste : compresser les instantanés.
+- Instantanés compressés : environ 50 lectures directes par heure au lieu de 14. Piste si cela ne suffit pas : réutiliser l'instantané encore valide d'une même vue au lieu d'en créer un à chaque ouverture de l'écran.
 - Reporté : rapport CSV comparatif.
 - À tester : import et export réels, storefront, autres versions de Magento.

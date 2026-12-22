@@ -3,13 +3,15 @@ declare(strict_types=1);
 namespace Del001\TranslationManager\Model\Workspace;
 use Del001\TranslationManager\Model\ResourceModel\Storage;
 use Psr\Log\LoggerInterface;
-/** Private JSON lifecycle only. All participants use the existing reentrant admission Gate. */
+/** Private snapshot lifecycle only. All participants use the existing reentrant admission Gate. */
 class SnapshotLifecycle
 {
     public const MAX_BYTES=256*1024*1024;
     public const MAX_SNAPSHOT=64*1024*1024;
     public const MAX_FILES=500;
     public const TTL=3600;
+    /** File = MAGIC, one JSON header line, gzipped JSON. The header lets scans skip decompression. */
+    private const MAGIC="DEL001TM1\n";
     public function __construct(private Storage $storage,private Gate $gate,private LoggerInterface $logger) {}
     private function token(string $token): void
     {
@@ -20,6 +22,45 @@ class SnapshotLifecycle
         clearstatcache(true,$path);$s=@lstat($path);
         if(!$s||($s['mode']&0170000)!==0100000){return null;}
         return [$s['dev'],$s['ino'],$s['size'],$s['mtime'],$s['ctime']];
+    }
+    /** What cleanup needs to know about a snapshot; null when it cannot be trusted. */
+    private function meta(array $data): ?array
+    {
+        if(!is_int($data['owner']??null)||!is_int($data['expires']??null)){return null;}
+        $type=$data['type']??'';$direct=$type==='catalog'&&($data['read_mode']??$data['mode']??'')==='direct';
+        return ['owner'=>$data['owner'],'expires'=>$data['expires'],'references'=>$this->references($data),'direct_scopes'=>$direct?array_keys($data['contexts']??[]):[]];
+    }
+    private function references(array $data): array
+    {
+        $out=[];if(!in_array($data['type']??'',['import-preview','export-preview','compare-session'],true)){return $out;}
+        foreach(array_merge([$data['catalog_token']??null,$data['file_token']??null],is_array($data['catalog_tokens']??null)?$data['catalog_tokens']:[]) as $token){if(is_string($token)&&preg_match('/^[a-f0-9]{32}$/D',$token)){$out[]=$token.'.json';}}
+        return $out;
+    }
+    private function encode(array $data,string $json): string
+    {
+        $body=gzencode($json,1);if($body===false){throw new \RuntimeException('Cannot compress private snapshot.');}
+        return self::MAGIC.json_encode($this->meta($data)+['sha256'=>hash('sha256',$body)],JSON_THROW_ON_ERROR)."\n".$body;
+    }
+    /** Header and body of a compressed file; null for the plain JSON written before compression. */
+    private function split(string $bytes): ?array
+    {
+        if(!str_starts_with($bytes,self::MAGIC)){return null;}
+        $start=strlen(self::MAGIC);$end=strpos($bytes,"\n",$start);
+        return $end===false?['','']:[substr($bytes,$start,$end-$start),substr($bytes,$end+1)];
+    }
+    private function decode(string $bytes): ?array
+    {
+        $parts=$this->split($bytes);$json=$parts?@gzdecode($parts[1],self::MAX_SNAPSHOT):$bytes;
+        $data=$json===false?null:json_decode($json,true);
+        return is_array($data)?$data:null;
+    }
+    private function describe(string $bytes): ?array
+    {
+        $parts=$this->split($bytes);
+        if(!$parts){$data=$this->decode($bytes);return $data?$this->meta($data):null;}
+        $meta=json_decode($parts[0],true);
+        return is_array($meta)&&is_int($meta['owner']??null)&&is_int($meta['expires']??null)&&is_array($meta['references']??null)&&is_array($meta['direct_scopes']??null)
+            &&($meta['sha256']??'')===hash('sha256',$parts[1])?$meta:null;
     }
     /** Read one file at a time; never infer expiration from mtime. Malformed/unstable files are retained. */
     private function scan(string $dir): array
@@ -33,15 +74,8 @@ class SnapshotLifecycle
             $bytes=@file_get_contents($path);
             if($bytes!==false&&$sig===$this->signature($path)){
                 $row['signature'][]=hash('sha256',$bytes);
-                try{$data=json_decode($bytes,true,512,JSON_THROW_ON_ERROR);}catch(\JsonException $e){$data=null;}
-                if(preg_match('/^[a-f0-9]{32}\.json$/D',$name)&&is_array($data)&&is_int($data['owner']??null)&&is_int($data['expires']??null)){
-                    $row['valid']=true;$row['owner']=$data['owner'];$row['expires']=$data['expires'];
-                    if(in_array($data['type']??'',['import-preview','export-preview','compare-session'],true)){
-                        foreach(array_merge([$data['catalog_token']??null,$data['file_token']??null],is_array($data['catalog_tokens']??null)?$data['catalog_tokens']:[]) as $token){if(is_string($token)&&preg_match('/^[a-f0-9]{32}$/D',$token)){$row['references'][]=$token.'.json';}}
-                    }
-                    if(($data['type']??'')==='catalog'&&($data['read_mode']??$data['mode']??'')==='direct'){$row['direct_scopes']=array_keys($data['contexts']??[]);}
-                }
-                unset($data);
+                $meta=preg_match('/^[a-f0-9]{32}\.json$/D',$name)?$this->describe($bytes):null;
+                if($meta){$row=['valid'=>true,'owner'=>$meta['owner'],'expires'=>$meta['expires'],'references'=>$meta['references'],'direct_scopes'=>$meta['direct_scopes']]+$row;}
             }
             unset($bytes);$rows[$name]=$row;
         }
@@ -125,13 +159,12 @@ class SnapshotLifecycle
     public function put(string $dir,array $data,int $user): string
     {
         return $this->gate->run(function()use($dir,$data,$user){
-            $pending=[];
-            if(in_array($data['type']??'',['import-preview','export-preview','compare-session'],true)){
-                foreach(array_merge([$data['catalog_token']??null,$data['file_token']??null],is_array($data['catalog_tokens']??null)?$data['catalog_tokens']:[]) as $token){if(is_string($token)&&preg_match('/^[a-f0-9]{32}$/D',$token)){$pending[]=[$token.'.json',$user];}}
-            }
+            $pending=array_map(static fn($name)=>[$name,$user],$this->references($data));
             $this->cleanupUnlocked($dir,$pending);$data['owner']=$user;$data['expires']=time()+self::TTL;
-            $bytes=json_encode($data,JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
-            $stats=$this->summary($this->state($dir));$reason=strlen($bytes)>self::MAX_SNAPSHOT?'snapshot_size':(($stats['snapshots']>=self::MAX_FILES||$stats['bytes']+strlen($bytes)>self::MAX_BYTES)?'quota':null);
+            $json=json_encode($data,JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
+            // The per-snapshot limit bounds decoding memory, so it applies to the JSON; the quota counts disk bytes.
+            $large=strlen($json)>self::MAX_SNAPSHOT;$bytes=$large?$json:$this->encode($data,$json);unset($json);
+            $stats=$this->summary($this->state($dir));$reason=$large?'snapshot_size':(($stats['snapshots']>=self::MAX_FILES||$stats['bytes']+strlen($bytes)>self::MAX_BYTES)?'quota':null);
             if($reason){$this->logger->info('Translation Manager temporary capacity reached',$stats+['requested_bytes'=>strlen($bytes),'reason'=>$reason]);throw new CapacityException($reason);}
             $token=bin2hex(random_bytes(16));$this->atomicWrite($dir.'/'.$token.'.json',$bytes);return $token;
         });
@@ -140,8 +173,8 @@ class SnapshotLifecycle
     {
         $this->token($token);
         return $this->gate->run(function()use($dir,$token,$user){$path=$dir.'/'.$token.'.json';$sig=$this->signature($path);$bytes=$sig?@file_get_contents($path):false;
-            try{$data=$bytes!==false?json_decode($bytes,true,512,JSON_THROW_ON_ERROR):null;}catch(\JsonException $e){$data=null;}
-            if(!$sig||$sig!==$this->signature($path)||!is_array($data)||($data['owner']??null)!==$user||!is_int($data['expires']??null)){throw new \InvalidArgumentException('Workspace unavailable. Prepare a new preview.');}
+            $data=$bytes!==false?$this->decode($bytes):null;unset($bytes);
+            if(!$sig||$sig!==$this->signature($path)||!$data||($data['owner']??null)!==$user||!is_int($data['expires']??null)){throw new \InvalidArgumentException('Workspace unavailable. Prepare a new preview.');}
             if($data['expires']<=time()){$state=$this->state($dir);if(!isset($state['protected'][$token.'.json'])){throw new \InvalidArgumentException('Workspace expired. Prepare a new preview.');}}
             return $data;
         });
