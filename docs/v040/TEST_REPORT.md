@@ -8,7 +8,7 @@ Environnement : Magento Open Source 2.4.8, PHP 8.4, MariaDB 11.4, sessions Redis
 | Services : comparaison directe et indexée, surcharge qui périme la session, job d'indexation, préférences | PASS |
 | HTTP admin : 2FA, menu, assets, comparaison, `form_key`, jetons, sauvegardes concurrentes, droits complet / lecture seule / aucun | PASS |
 | Navigateur (Chromium) : connexion, comparaison, détail, Échap, préférence gardée après rechargement, console sans erreur | PASS |
-| Export standard, enrichi, matriciel : fichier relu par le lecteur CSV de Magento, valeurs égales à `Magento\Framework\Translate` | PASS, 0 écart |
+| Export standard, enrichi, matriciel : fichier relu par le lecteur CSV de Magento, valeurs comparées à `Magento\Framework\Translate` | PASS ; 0 écart sans `js-translation.json` déployé, 4 sur 228 avec : textes JavaScript du module PayPal, absents de ce dictionnaire, exportés en anglais. Les 3 affichés par la recette viennent d'un écran d'administration |
 | Import : doublon, cellule vide, caractères spéciaux, aperçu périmé, suppression, rapport, droits | PASS |
 | Import visible sur la page d'accueil de la Store View visée seulement, puis retiré | PASS |
 | Aller-retour export → import dans les quatre variantes | PASS, rien à changer |
@@ -22,6 +22,7 @@ Environnement : Magento Open Source 2.4.8, PHP 8.4, MariaDB 11.4, sessions Redis
 | Cron Magento réel (`cron:install`, démon `cron`) : une indexation, un export, un import, sans lancement manuel | PASS : chaque tâche traitée au passage suivant (une minute au plus), export identique (sha256) à celui du worker manuel |
 | Commande invité en HTTP (Luma, fr_FR, surcharges actives) : page panier, totaux REST, commande, page de succès | PASS après correction ; avant, titres des totaux REST non surchargés |
 | E-mail de commande, envoyé par l'API REST puis renvoyé dans le contexte de l'administration | PASS après correction ; avant, aucune surcharge dans l'e-mail de l'API REST |
+| Même commande dans Chromium : bouton produit, mini-panier, panier, tunnel, champs vides, page de succès, e-mail | PASS, console sans erreur JavaScript ; une balise HTML dans la surcharge du bouton de commande s'affiche en texte |
 | 10 appels `jobs` pendant 2 lectures directes | PASS (6 erreurs 500 avant correction) |
 | Ancien et nouveau détail sur 20 clés réelles | PASS, 0 écart |
 | `node --test ui/tests/*.mjs` | PASS, 42/42 |
@@ -63,4 +64,4 @@ La Store View réelle testée compte environ 10 000 clés. Les paliers supérieu
 
 ## Non testé
 
-Magento 2.4.5, 2.4.6, 2.4.7 et 2.4.9 ; rendu du panier rempli et du tunnel de commande dans un navigateur ; client connecté, e-mails asynchrones, API SOAP et GraphQL (sans surcharges) ; CSP en mode bloquant ; sessions en fichiers ou en base ; rollback.
+Magento 2.4.5, 2.4.6, 2.4.7 et 2.4.9 ; commande d'un client connecté, e-mails asynchrones, API SOAP et GraphQL (sans surcharges) ; CSP en mode bloquant ; sessions en fichiers ou en base ; rollback.
