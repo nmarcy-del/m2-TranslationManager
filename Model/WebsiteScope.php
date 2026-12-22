@@ -24,6 +24,19 @@ class WebsiteScope
         }
         return $out;
     }
+    /** The theme, then its parents. */
+    public function chain(int $themeId,string $area): array
+    {
+        $chain=[]; $seen=[];
+        for ($t=$this->themes->getThemeById($themeId);$t&&$t->getId();$t=$t->getParentTheme()) {
+            $id=(int)$t->getId();
+            if (isset($seen[$id]) || count($chain)>50) { throw new \RuntimeException('Theme inheritance cycle or excessive depth.'); }
+            $seen[$id]=true; $root=$this->registrar->getPaths(\Magento\Framework\Component\ComponentRegistrar::THEME)[$area.'/'.$t->getCode()]??'';
+            if (defined('BP')&&str_starts_with($root,BP.'/')) { $root=substr($root,strlen(BP)+1); }
+            $chain[]=['id'=>$id,'code'=>(string)$t->getCode(),'source_root'=>$root];
+        }
+        return $chain;
+    }
     /** websites() plus each view's frontend theme chain; left out when Magento cannot resolve a theme. */
     public function websitesWithThemes(): array
     {
@@ -66,14 +79,7 @@ class WebsiteScope
             if (is_numeric($themeValue)) { $theme=$this->themes->getThemeById((int)$themeValue); }
             else { $full=(string)$themeValue; if (!str_starts_with($full,$area.'/')) { $full=$area.'/'.$full; } $theme=$this->themes->getThemeByFullPath($full); }
             if (!$theme || !$theme->getId() || $theme->getArea()!==$area) { throw new \InvalidArgumentException('Magento did not resolve a registered '.$area.' theme.'); }
-            $chain=[]; $seen=[];
-            for ($t=$theme;$t&&$t->getId();$t=$t->getParentTheme()) {
-                $id=(int)$t->getId();
-                if (isset($seen[$id]) || count($chain)>50) { throw new \RuntimeException('Theme inheritance cycle or excessive depth.'); }
-                $seen[$id]=true; $root=$this->registrar->getPaths(\Magento\Framework\Component\ComponentRegistrar::THEME)[$area.'/'.$t->getCode()]??'';
-                if (defined('BP')&&str_starts_with($root,BP.'/')) { $root=substr($root,strlen(BP)+1); }
-                $chain[]=['id'=>$id,'code'=>(string)$t->getCode(),'source_root'=>$root];
-            }
+            $chain=$this->chain((int)$theme->getId(),$area);
             $scope=new Scope($area==='adminhtml'?0:$v['id'],$locale,(int)$theme->getId(),$area);
             $v['theme_chain']=$chain; $v['locale']=$locale;
             $contexts[$scope->hash()]=['scope'=>$scope->toArray(),'store_code'=>$area==='adminhtml'?'admin':$v['code'],'chain'=>$chain];

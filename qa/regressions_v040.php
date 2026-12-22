@@ -1,11 +1,12 @@
 <?php
 declare(strict_types=1);
 // Standalone, no Magento needed: php qa/regressions_v040.php
-use Del001\TranslationManager\Model\Workspace\{Catalog, Comparison};
+use Del001\TranslationManager\Model\Workspace\{Catalog, Comparison, Reading};
 
 $root = dirname(__DIR__);
 require $root . '/Model/Workspace/Catalog.php';
 require $root . '/Model/Workspace/Comparison.php';
+require $root . '/Model/Workspace/Reading.php';
 $failed = 0;
 $check = static function (string $name, bool $ok) use (&$failed): void {
     $failed += (int)!$ok;
@@ -24,6 +25,13 @@ foreach ($adds as $add) {
     $check("ACL $resource is below $parent",
         $acl->query("//resource[@id='$parent']//resource[@id='$resource']")->length === 1);
 }
+
+// The index is chosen automatically: a dictionary created after indexing must make it obsolete.
+$dictionary = sys_get_temp_dir() . '/tm-' . bin2hex(random_bytes(6)) . '.csv';
+$check('expected dictionary still absent: index valid', Reading::filesUnchanged([$dictionary => null]));
+file_put_contents($dictionary, 'a,b');
+$check('expected dictionary created: index obsolete', !Reading::filesUnchanged([$dictionary => null]));
+unlink($dictionary);
 
 // A detail built from one key must equal the same row of the full union.
 $key = static fn(string $phrase): string => hash('sha256', $phrase);

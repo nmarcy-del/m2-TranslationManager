@@ -7,9 +7,10 @@
 - `MANIFEST.sha256` liste les fichiers du paquet : le régénérer après chaque modification.
 - Pas de dossier `tests/` à la racine (interdit par un test) : les tests PHP vont dans `qa/`.
 - `scripts/build_release_v040.py`, `tests/comparison_contract.php` et l'ancien `qa/`, cités par les documents historiques, ne sont pas dans le dépôt.
+- Interface d'administration : classes natives de Magento d'abord. Aucune couleur en dur ; à défaut de classe, `var(--del001-<jeton>, <valeur native>)` (vérifié par les tests Node). Éléments communs dans `ui/src/common.tsx`.
 - Instance de test : `~/projects/magento-compat/magento-248` (`magento248.test`). Le profil 248 de `magento-test-lab` pointe vers une instance qui n'a plus ni conteneur ni volume.
 
-## État évolutif (22/12/2026, clôture)
+## État évolutif (22/12/2026)
 
 **Fait**
 - V0.4.0 installée et testée sur Magento 2.4.8. Défauts corrigés et résultats : `docs/v040/CHANGES.md`, `docs/v040/TEST_REPORT.md`. Tout est commité sur `develop`, rien de poussé.
@@ -22,11 +23,14 @@
 - Sélecteur de langue qui reste sur l'ancienne langue avec le cache de page intégré : même résultat module désactivé, donc hors module.
 - Commande d'un client connecté en HTTP : PASS. Recette : `recette_commande.php client` (sans `client` : invité).
 - E-mails de commande asynchrones, FR et EN dans le même processus : PASS. Recette : `recette_commande.php async`.
+- Interface d'administration refondue avec les classes Magento, compatible avec le module couleur : PASS dans Chromium avec cinq palettes. Installée sur l'instance avec `Del001_Core` et `Del001_AdminUiColorSwap`. Ne pas copier `qa/` dans `app/code` : `setup:di:compile` échoue dessus (`git archive` l'exclut). Détail dans `docs/v040/CHANGES.md`.
+- Simplification de l'interface (lot 1) : trois onglets, source automatique, limite de module visible. PASS dans Chromium. Proposés ensuite, non validés : édition de plusieurs Store Views, export sur une page, alerte sur les surcharges dormantes, suppressions.
+- Documentation : `docs/GUIDE_UTILISATEUR.md` et `docs/GUIDE_TECHNIQUE.md`, écrits d'après le code, captures dans `docs/images/`. À tenir à jour avec l'écran. L'exemple d'écriture en PHP n'a pas été exécuté.
 - Décision : pas de tâche cron pour réécrire `js-translation.json`, commun à toutes les Store Views d'un même thème et d'une même langue.
 
 **Prochaine étape** (proposée, à confirmer par Nathan) : une autre version de Magento.
 
-**Non testé** : stratégie JS « embedded », vrai Varnish, client connecté dans un navigateur, e-mails de facture, d'expédition et d'avoir, GraphQL et SOAP (sans surcharges), Magento 2.4.5 à 2.4.7 et 2.4.9, mise à jour et retour arrière en mode production.
+**Non testé** : interface refondue avec des droits partiels, stratégie JS « embedded », vrai Varnish, client connecté dans un navigateur, e-mails de facture, d'expédition et d'avoir, GraphQL et SOAP (sans surcharges), Magento 2.4.5 à 2.4.7 et 2.4.9, mise à jour et retour arrière en mode production.
 
 **Reporté** : rapport CSV comparatif ; association des colonnes `locale@store_code` (recompilation de l'UI) ; réutiliser un instantané encore valide si le quota gêne (environ 50 lectures directes par heure).
 

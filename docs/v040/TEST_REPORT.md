@@ -26,6 +26,10 @@ Environnement : Magento Open Source 2.4.8, PHP 8.4, MariaDB 11.4, sessions Redis
 | Retour en 0.3.4 puis mise à jour en 0.4.0, avec surcharges, historique, index et rôle limité | PASS, données identiques à chaque étape ; index et surcharge créés en 0.3.4 conservés en 0.4.0 |
 | Commande d'un client connecté, en HTTP : compte, panier, API `carts/mine`, succès, historique, détail, e-mails | PASS ; la même commande vue sur l'autre Store View n'a aucune surcharge |
 | E-mails de commande asynchrones : commandes FR et EN envoyées par la tâche cron de Magento, dans un même processus | PASS, surcharges en FR seulement, dans les deux ordres d'envoi ; tâche lancée directement, sans l'ordonnanceur |
+| Interface refondue, dans Chromium sur la vraie page d'administration : tous les écrans, modification, brouillon protégé, historique, retrait, export, import, rapport, aperçu de maintenance | PASS, console sans erreur. Bundle servi par interception du navigateur |
+| Interface refondue et `Del001_AdminUiColorSwap` 2.0.2 (avec `Del001_Core`) installés ensemble : `setup:upgrade`, `setup:di:compile`, puis Chromium en palettes `legacy` bleue et `dark` : recherche, modification, brouillon protégé, retrait, restauration depuis l'historique, comparaison, export jusqu'à l'aperçu, import complet avec une ligne exclue, liste mise à jour à la fin de l'import, maintenance (sans suppression) | PASS, console sans erreur ; contraste d'au moins 4,5 mesuré en `dark` sur les six onglets |
+| Trois onglets et source automatique, dans Chromium, palettes `dark` et `legacy` : ancien index ignoré, index à jour utilisé, dictionnaire ajouté après l'indexation repéré et lu, retour à l'index une fois retiré, limite de module affichée puis retirée, comparateur avec une source par côté, aperçu d'export depuis l'index ; index créé en ligne de commande reconnu, avec les mêmes 4 523 empreintes que celui de l'écran | PASS. Import et génération d'export non relancés sur cette version ; index devenu obsolète pendant une session non provoqué |
+| Couleurs : natif, `dark`, `green`, `nord-snow-blue`, `native-extended-blue`, avec le CSS produit par `Del001_AdminUiColorSwap` 2.0.2 | PASS, contraste d'au moins 4,5 mesuré sur tous les textes actifs, sauf le bouton principal orange natif de Magento (3,66). CSS injecté, module non installé pour cet essai |
 | 10 appels `jobs` pendant 2 lectures directes | PASS (6 erreurs 500 avant correction) |
 | Ancien et nouveau détail sur 20 clés réelles | PASS, 0 écart |
 | `node --test ui/tests/*.mjs` | PASS, 42/42 |
@@ -67,4 +71,4 @@ La Store View réelle testée compte environ 10 000 clés. Les paliers supérieu
 
 ## Non testé
 
-Magento 2.4.5, 2.4.6, 2.4.7 et 2.4.9 ; rendu dans un navigateur pour un client connecté, e-mails de facture, d'expédition et d'avoir, API SOAP et GraphQL (sans surcharges) ; CSP en mode bloquant ; sessions en fichiers ou en base ; mise à jour et retour arrière en mode production.
+Interface refondue : Firefox et Safari, lecteur d'écran, rôles à droits partiels. Magento 2.4.5, 2.4.6, 2.4.7 et 2.4.9 ; rendu dans un navigateur pour un client connecté, e-mails de facture, d'expédition et d'avoir, API SOAP et GraphQL (sans surcharges) ; CSP en mode bloquant ; sessions en fichiers ou en base ; mise à jour et retour arrière en mode production.

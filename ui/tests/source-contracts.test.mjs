@@ -52,6 +52,23 @@ test('l’indexation est une action explicite, et non un effet de la lecture dir
   assert.match(prepare,/\$this->jobs->create\('index'/);
 });
 
+test('la source est choisie seule : index vérifié, sinon fichiers',()=>{
+  const body=read('ui/src/common.tsx').match(/readFrom=\(index:IndexInfo\)=>(.+);/)[1];
+  const readFrom=new Function('index','return '+body);
+  assert.equal(readFrom({state:'available',source_check:'metadata'}),'indexed');
+  for(const index of [{state:'absent'},{state:'obsolete',source_check:'metadata'},{state:'available',source_check:'legacy-unverified'},{state:'available',source_check:'unverified'}])
+    assert.equal(readFrom(index),'direct');
+  assert.match(main,/from==='auto'&&store\?readFrom\(await api<IndexInfo>\('indexState'/);
+  assert.doesNotMatch(main,/Source des données/);
+  assert.match(reading,/this->expected\(\$c\)/);
+  assert.match(read('Console/IndexCommand.php'),/this->reading->stampContext\(/);
+});
+
+test('une limite à un module reste visible et peut être retirée',()=>{
+  assert.match(main,/\(indexModule\|\|controller\)&&<Message kind="warning">/);
+  assert.match(main,/setIndexModule\(''\);setController\(''\)/);
+});
+
 test('l’interface conserve l’état de lecture fourni par le serveur',()=>{
   assert.match(main,/setReadMode\(r\.read_mode\)/);
   assert.match(api,/\['read_mode'\]/);
@@ -88,10 +105,19 @@ test('le frontend utilise les vrais parcours export et import avec aperçu',()=>
   assert.match(main,/<option value="ignore">Ignorer cette colonne<\/option>/);
 });
 
-test('les libellés de statut en cours existent et le CSS distingue préparation et prêt',()=>{
+test('les états en cours et prêt utilisent les classes de sévérité Magento',()=>{
+  const common=read('ui/src/common.tsx');
   assert.match(main,/En cours/);
-  assert.match(style,/\.tm-dot\{[^}]*#b88a3b/);
-  assert.match(style,/\.tm-dot\.ready\{[^}]*#24865b/);
+  assert.match(common,/grid-severity-/);
+  assert.match(common,/running:'minor'/);
+  assert.match(common,/ready:'notice'/);
+});
+
+test('couleurs : classes Magento, sinon jeton du module couleur avec repli natif',()=>{
+  // Seule exception : le badge minor, dont le contraste natif est insuffisant.
+  const css=(style+read('ui/src/compare.css')).replace('.grid-severity-minor{color:#a82a10}','');
+  assert.doesNotMatch(css.replace(/var\(--del001-[a-z-]+,#[0-9a-f]{3,6}\)/g,''),/#[0-9a-f]{3,8}\b|rgba?\(/i);
+  for(const name of ['action-primary','action-default','admin__control-select','data-grid','tabs-horiz','modal-slide'])assert.ok(main.includes(name),name);
 });
 
 test('la sélection Store View et la locale sont explicites dans les sources',()=>{
@@ -147,4 +173,8 @@ test('export : API sources et rétention multistore sont présentes',()=>{
  assert.match(api,/case 'workspaceExportSources'/);
  assert.match(read('Model/Workspace/SnapshotLifecycle.php'),/catalog_tokens/);
  const picker=read('ui/src/export-sources.tsx');assert.match(picker,/force_confirmed/);assert.match(picker,/store_view_id/);
+});
+test('la liste est relue quand un import se termine',()=>{
+ assert.match(main,/lastImport=[^\n]*kind==='import'&&j\.state==='done'/);
+ assert.match(main,/sorting,refresh,lastImport\]\)/);
 });

@@ -1,10 +1,10 @@
 import React, {useEffect, useRef, useState} from 'react';
+import {Field,Message,Pager,count,kinds,labels,readFrom,type IndexInfo} from './common';
 import './compare.css';
 
 type View = {id:number; code:string; name:string; group:string; locale:string; theme_chain?:{id:number;code:string}[]};
 type Website = {id:number; name:string; default_store_id:number; views:View[]};
-type Mode = 'direct'|'indexed';
-type SideSelection = {website_id:number;store_id:number;mode:Mode};
+type SideSelection = {website_id:number;store_id:number};
 type SideInfo = {scope:{locale?:string;store_id?:number;theme_id?:number};read_mode:string;generation:string|null;website_id:number;store_id:number};
 type Prepared = {token:string;a:SideInfo;b:SideInfo;expires_in:number;warnings:string[]};
 type Axis = 'value'|'definition'|'presence'|'provenance';
@@ -33,8 +33,8 @@ const freshFilters=():CompareFilters=>({axes:['value'],q:'',kind:'',status_a:'',
 
 export function firstSide(websites:Website[], preferred=0):SideSelection {
  const site=websites.find(w=>w.id===preferred&&w.views.length>0)||websites.find(w=>w.views.length>0);
- if(!site)return {website_id:0,store_id:0,mode:'direct'};
- return {website_id:site.id,store_id:site.views.find(v=>v.id===site.default_store_id)?.id||site.views[0].id,mode:'direct'};
+ if(!site)return {website_id:0,store_id:0};
+ return {website_id:site.id,store_id:site.views.find(v=>v.id===site.default_store_id)?.id||site.views[0].id};
 }
 export function changedWebsite(websites:Website[], websiteId:number, current:SideSelection):SideSelection {
  const site=websites.find(w=>w.id===websiteId);
@@ -45,9 +45,9 @@ function sideView(websites:Website[], side:SideSelection) {
  return {website,view:website?.views.find(v=>v.id===side.store_id)};
 }
 function shownValue(value:string|null, present:boolean):React.ReactNode {
- if(!present)return <em>Clé absente de l’inventaire</em>;
- if(value===null)return <em>Valeur absente · repli sur la clé source</em>;
- if(value==='')return <em>Valeur vide explicite</em>;
+ if(!present)return <em>Texte absent de cette Store View</em>;
+ if(value===null)return <em>Sans traduction : texte original affiché</em>;
+ if(value==='')return <em>Vide (volontaire)</em>;
  return value;
 }
 function classifyError(message:string):Phase {
@@ -58,35 +58,33 @@ function classifyError(message:string):Phase {
 }
 function SidePicker({label,websites,selection,onChange,disabled,info}:{label:'A'|'B';websites:Website[];selection:SideSelection;onChange:(v:SideSelection)=>void;disabled:boolean;info:SideInfo|null}) {
  const {website,view}=sideView(websites,selection);
- return <fieldset className="tm-compare-side" disabled={disabled}>
-  <legend>Source {label}</legend>
+ return <fieldset className="tm-box tm-compare-side" disabled={disabled}>
+  <legend className="admin__field-label">Store View {label}</legend>
   <div className="tm-compare-fields">
-   <label>Website {label}<select aria-label={'Website '+label} value={selection.website_id} onChange={e=>onChange(changedWebsite(websites,Number(e.target.value),selection))}>{websites.map(w=><option key={w.id} value={w.id}>{w.name}</option>)}</select></label>
-   <label>Store View {label}<select aria-label={'Store View '+label} value={selection.store_id} onChange={e=>onChange({...selection,store_id:Number(e.target.value)})}>{website?.views.map(v=><option key={v.id} value={v.id}>{v.code} · {v.name} ({v.locale})</option>)}</select></label>
-   <label>Lecture {label}<select aria-label={'Lecture '+label} value={selection.mode} onChange={e=>onChange({...selection,mode:e.target.value as Mode})}><option value="direct">Direct · sources actuelles</option><option value="indexed">Index · existant uniquement</option></select></label>
+   <Field label="Website"><select className="admin__control-select" aria-label={'Website '+label} value={selection.website_id} onChange={e=>onChange(changedWebsite(websites,Number(e.target.value),selection))}>{websites.map(w=><option key={w.id} value={w.id}>{w.name}</option>)}</select></Field>
+   <Field label="Store View"><select className="admin__control-select" aria-label={'Store View '+label} value={selection.store_id} onChange={e=>onChange({...selection,store_id:Number(e.target.value)})}>{website?.views.map(v=><option key={v.id} value={v.id}>{v.name} · {v.locale}</option>)}</select></Field>
   </div>
-  <p className="tm-muted">Locale configurée : <strong>{view?.locale||'—'}</strong> · Thèmes : {view?.theme_chain?.map(t=>t.code).join(' → ')||'indisponibles'}</p>
-  {info&&<p className="tm-compare-ready">Préparée · mode {info.read_mode} · génération {info.generation||'non indexée'} · locale {info.scope.locale||'—'}</p>}
+  <p className="admin__field-note">Langue : {view?.locale||'—'} · Thème : {view?.theme_chain?.map(t=>t.code).join(' → ')||'indisponible'}{info&&` · lu ${info.read_mode==='indexed'?'depuis l’index':'depuis les fichiers'}`}</p>
  </fieldset>;
 }
 function ExplainSide({label,value}:{label:'A'|'B';value:DetailSide}) {
- return <section className="tm-compare-evidence" aria-label={'Preuves '+label}>
-  <h4>Côté {label}</h4>
-  <p><strong>Traduction effective :</strong> {shownValue(value.effective_value,value.inventory_present)}</p>
-  <p><strong>Inventaire :</strong> {value.inventory_present?'clé détectée':'clé absente'} · <strong>Définition :</strong> {value.has_definition?'présente':'absente'} · <strong>Surcharge :</strong> {value.override_active?'active':'non active'}</p>
-  <p><strong>PHP natif :</strong> {value.native_php??'—'} · <strong>JS natif :</strong> {value.native_js??'—'} · <strong>JS déployé :</strong> {value.js_available?'oui':'non'}</p>
-  <p><strong>Révision override :</strong> {value.override_revision??'—'} · <strong>Source principale déclarée :</strong> {value.primary_source||'—'}</p>
-  <p className="tm-muted">{value.source_explanation||value.provenance_note}</p>
-  {value.sources.length?<ol className="tm-compare-sources">{value.sources.map((s,i)=><li key={i}><strong>{s.module||s.category||'Source'}</strong> · {s.stage||'étape inconnue'}{s.path&&<> · <code>{s.path}</code></>}{s.line!=null&&<>:{s.line}</>}{s.order!=null&&<> · ordre {s.order}</>}{s.effective===true&&<> · signalée effective</>}<div>Valeur observée : {s.value===null||s.value===undefined?'—':s.value===''?'(vide explicite)':s.value}</div></li>)}</ol>:<p>Aucune provenance détaillée disponible pour ce côté.</p>}
+ return <section className="tm-box tm-compare-evidence" aria-label={'Preuves '+label}>
+  <h3>Store View {label}</h3>
+  <p><strong>Texte affiché :</strong> {shownValue(value.effective_value,value.inventory_present)}</p>
+  <p><strong>État :</strong> {labels[value.status]||value.status} · <strong>Surcharge :</strong> {value.override_active?`active (révision ${value.override_revision??'—'})`:'aucune'}</p>
+  <p><strong>Sans surcharge, PHP :</strong> {value.native_php??'—'}<br/><strong>JavaScript :</strong> {value.native_js??'—'}{!value.js_available&&' (fichier non déployé)'}</p>
+  <p><strong>Source principale :</strong> {value.primary_source||'—'}</p>
+  <p className="admin__field-note">{value.source_explanation||value.provenance_note}</p>
+  {value.sources.length?<details className="tm-details"><summary>Toutes les sources ({value.sources.length})</summary><ol>{value.sources.map((s,i)=><li key={i}><strong>{s.module||s.category||'Source'}</strong> · {s.stage||'étape inconnue'}{s.order!=null&&<> · ordre {s.order}</>}{s.effective===true&&<> · retenue</>}{s.path&&<code>{s.path}{s.line!=null&&':'+s.line}</code>}<div>{s.value==null?'—':s.value===''?<em>Vide</em>:s.value}</div></li>)}</ol></details>:<p>Aucune source détaillée pour cette Store View.</p>}
  </section>;
 }
 
 /** Read-only UI: all comparisons are bound to an explicit A/B snapshot token. */
-export function ComparePanel({websites,api,canIndex,onClose,onOperations}:{websites:Website[];api:Api;canIndex:boolean;onClose:()=>void;onOperations:()=>void}) {
+export function ComparePanel({websites,api}:{websites:Website[];api:Api}) {
  const [a,setA]=useState<SideSelection>(()=>firstSide(websites));
  const [b,setB]=useState<SideSelection>(()=>{
   const first=firstSide(websites);
-  const all=websites.flatMap(w=>w.views.map(v=>({website_id:w.id,store_id:v.id,mode:'direct' as Mode})));
+  const all=websites.flatMap(w=>w.views.map(v=>({website_id:w.id,store_id:v.id})));
   return all.find(v=>v.website_id===first.website_id&&v.store_id!==first.store_id)||all.find(v=>v.store_id!==first.store_id)||first;
  });
  const [prepared,setPrepared]=useState<Prepared|null>(null),[phase,setPhase]=useState<Phase>('unprepared');
@@ -99,7 +97,7 @@ export function ComparePanel({websites,api,canIndex,onClose,onOperations}:{websi
  const [preferencesReady,setPreferencesReady]=useState(false),[preferencesBusy,setPreferencesBusy]=useState(false);
  const [preferencesNotice,setPreferencesNotice]=useState(''),[preferencesConflict,setPreferencesConflict]=useState(false),[preferencesResetRequired,setPreferencesResetRequired]=useState(false);
 
- const [detail,setDetail]=useState<CompareDetail|null>(null),[detailBusy,setDetailBusy]=useState(false),[indexNotice,setIndexNotice]=useState('');
+ const [detail,setDetail]=useState<CompareDetail|null>(null),[detailBusy,setDetailBusy]=useState(false);
  const sequence=useRef(0),prepareAbort=useRef<AbortController|null>(null),detailAbort=useRef<AbortController|null>(null),detailOrigin=useRef<HTMLButtonElement|null>(null),dialogRef=useRef<HTMLDivElement|null>(null);
  const applyPreferences=(record:PreferencesResponse)=>{
   if(record.schema_version!==1)throw new Error('Version des préférences non prise en charge.');
@@ -111,13 +109,13 @@ export function ComparePanel({websites,api,canIndex,onClose,onOperations}:{websi
  };
  const readPreferences=async()=>{
   setPreferencesBusy(true);
-  try{const data=await api<PreferencesResponse>('displayPreferencesGet');applyPreferences(data);setPreferencesNotice(data.reset_required?'Préférences incompatibles : réinitialisation explicite nécessaire.':'Préférences actualisées.');}
+  try{const data=await api<PreferencesResponse>('displayPreferencesGet');applyPreferences(data);setPreferencesNotice(data.reset_required?'Préférences incompatibles : réinitialisez-les pour pouvoir les enregistrer.':'Préférences actualisées.');}
   catch(e){setPreferencesNotice('Lecture des préférences impossible : '+(e as Error).message);}
   finally{setPreferencesBusy(false);}
  };
  useEffect(()=>{
   let active=true;
-  api<PreferencesResponse>('displayPreferencesGet').then(r=>{if(active){applyPreferences(r);setPreferencesNotice(r.reset_required?'Préférences incompatibles : réinitialisation explicite nécessaire.':'');}})
+  api<PreferencesResponse>('displayPreferencesGet').then(r=>{if(active){applyPreferences(r);setPreferencesNotice(r.reset_required?'Préférences incompatibles : réinitialisez-les pour pouvoir les enregistrer.':'');}})
    .catch(e=>{if(active)setPreferencesNotice('Préférences non chargées : '+(e as Error).message);})
    .finally(()=>{if(active)setPreferencesReady(true);});
   return()=>{active=false;};
@@ -136,26 +134,22 @@ export function ComparePanel({websites,api,canIndex,onClose,onOperations}:{websi
 
  const change=(side:'a'|'b',value:SideSelection)=>{
   prepareAbort.current?.abort();detailAbort.current?.abort();sequence.current++;
-  setPrepared(null);setPageData(null);setDetail(null);setError('');setIndexNotice('');setPhase('unprepared');setPage(1);
+  setPrepared(null);setPageData(null);setDetail(null);setError('');setPhase('unprepared');setPage(1);
   (side==='a'?setA:setB)(value);
  };
  useEffect(()=>()=>{sequence.current++;prepareAbort.current?.abort();detailAbort.current?.abort();},[]);
  async function prepare() {
   if(!a.store_id||!b.store_id)return;
   prepareAbort.current?.abort();detailAbort.current?.abort();const abort=new AbortController();prepareAbort.current=abort;
-  const rev=++sequence.current;setPrepared(null);setPageData(null);setDetail(null);setError('');setIndexNotice('');setPhase('preparing');
+  const rev=++sequence.current;setPrepared(null);setPageData(null);setDetail(null);setError('');setPhase('preparing');
   try{
-   const result=await api<Prepared>('comparePrepare',{request:{a,b}},undefined,abort.signal);
+   // The server requires an explicit mode per side: take the index only where it is verified.
+   const side=async(s:SideSelection)=>({...s,mode:readFrom(await api<IndexInfo>('indexState',{request:{...s,area:'frontend'}},undefined,abort.signal))});
+   const request={a:await side(a),b:await side(b)};
+   const result=await api<Prepared>('comparePrepare',{request},undefined,abort.signal);
    if(rev!==sequence.current||abort.signal.aborted)return;
    setPrepared(result);setPhase('ready');setPage(1);
   }catch(e){if(rev===sequence.current&&!abort.signal.aborted){const message=(e as Error).message;setError(message);setPhase(classifyError(message));}}
- }
- async function indexSide(label:'A'|'B', selection:SideSelection){
-  if(!canIndex)return;setError('');setIndexNotice('');
-  try{const result=await api<{job_id:number}>('prepareWorkspace',{request:{website_id:selection.website_id,store_id:selection.store_id,area:'frontend',controller_module:'',index_module:'',forced_locales:[],mode:'index'}});
-   sequence.current++;detailAbort.current?.abort();setPrepared(null);setPageData(null);setDetail(null);setPhase('unprepared');
-   setIndexNotice(`Indexation du côté ${label} planifiée : tâche #${result.job_id}. Attendez sa fin dans Opérations, puis repréparez la comparaison.`);
-  }catch(e){setError((e as Error).message);}
  }
  function resetDisplay(){setFilters(freshFilters());setSearch('');setSort('phrase');setDirection('ASC');setPage(1);setSize(50);setDensity('comfortable');setDisplayColumns({differences:true,explanation:true});setDetail(null);}
  function setFilter<K extends keyof CompareFilters>(key:K,value:CompareFilters[K]){setFilters(f=>({...f,[key]:value}));setPage(1);}
@@ -188,33 +182,28 @@ export function ComparePanel({websites,api,canIndex,onClose,onOperations}:{websi
  };window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);},[detail]);
  const av=sideView(websites,a).view,bv=sideView(websites,b).view;
  const pages=Math.max(1,Math.ceil((pageData?.total||0)/size));
- return <section className={"tm-panel tm-compare tm-density-"+density} aria-label="Comparateur multistore">
-  <div className="tm-compare-heading"><div><p className="tm-eyebrow">COMPARAISON / LECTURE SEULE</p><h2>Comparer deux Store Views</h2><p>Deux périmètres explicites, sans indexation automatique ni modification des traductions.</p></div><button onClick={onClose}>Retour à Explorer</button></div>
+ return <section className={"tm-panel tm-compare tm-density-"+density} aria-label="Comparateur de Store Views">
+  <h2>Comparer deux Store Views</h2><p className="admin__field-note">Lecture seule : aucune traduction n’est modifiée ici.</p>
   <div className="tm-compare-pair"><SidePicker label="A" websites={websites} selection={a} onChange={v=>change('a',v)} disabled={phase==='preparing'} info={prepared?.a||null}/><SidePicker label="B" websites={websites} selection={b} onChange={v=>change('b',v)} disabled={phase==='preparing'} info={prepared?.b||null}/></div>
-  {a.store_id===b.store_id&&a.website_id===b.website_id&&<p className="tm-muted">Diagnostic : vous comparez la même Store View avec elle-même.</p>}
-  {av&&bv&&av.locale!==bv.locale&&<p className="tm-compare-warning">Locales différentes ({av.locale} / {bv.locale}) : une différence textuelle ne signifie pas qu'une traduction est incorrecte.</p>}
-  <div className="tm-actions"><button className="primary" disabled={!a.store_id||!b.store_id||phase==='preparing'} onClick={prepare}>Préparer la comparaison</button><button disabled={phase==='preparing'} onClick={()=>{const oldA=a;change('a',b);setB(oldA);}}>Inverser A/B</button><button onClick={resetDisplay}>Affichage par défaut (local)</button>{canIndex&&<>{(['A','B'] as const).map((label)=><button key={label} disabled={phase==='preparing'} onClick={()=>indexSide(label,label==='A'?a:b)}>Indexer {label} explicitement</button>)}</>}{phase==='preparing'&&<><progress aria-label="Préparation A puis B"/><span role="status">Lecture séquentielle A puis B ; les deux étapes serveur ne publient pas de progression intermédiaire.</span><button onClick={()=>{prepareAbort.current?.abort();sequence.current++;setPhase('unprepared');setError('Préparation interrompue côté navigateur.');}}>Annuler l’attente</button></>}</div>
-  <div className="tm-compare-preferences" aria-label="Préférences du comparateur">
-   <label>Densité<select aria-label="Densité de la comparaison" value={density} onChange={e=>setDensity(e.target.value as Density)}><option value="comfortable">Confortable</option><option value="compact">Compacte</option></select></label>
-   <label><input type="checkbox" checked={displayColumns.differences} onChange={e=>setDisplayColumns(x=>({...x,differences:e.target.checked}))}/>Colonne différences</label>
-   <label><input type="checkbox" checked={displayColumns.explanation} onChange={e=>setDisplayColumns(x=>({...x,explanation:e.target.checked}))}/>Colonne explications</label>
-   <button disabled={!preferencesReady||preferencesBusy||preferencesResetRequired} onClick={()=>persistPreferences()}>Enregistrer mon affichage</button>
-   <button disabled={!preferencesReady||preferencesBusy} onClick={()=>persistPreferences(true)}>Réinitialiser mes préférences enregistrées</button>
-   <button disabled={preferencesBusy} onClick={readPreferences}>Recharger les préférences</button>
-   {preferencesNotice&&<p className="tm-muted" role="status">{preferencesNotice}{preferencesConflict?' Les choix de cet onglet ne sont pas écrasés : rechargez avant toute nouvelle sauvegarde.':''}</p>}
-  </div>
-  {indexNotice&&<div className="tm-alert" role="status"><span>{indexNotice}</span><button onClick={onOperations}>Voir les opérations</button></div>}
-  {error&&<div className="tm-alert error" role="alert"><span>{error}{phase==='stale'?' Les deux catalogues doivent être préparés à nouveau.':''}</span><button onClick={()=>setError('')}>Fermer</button></div>}
-  {!prepared&&phase!=='preparing'&&<div className="tm-empty" role="status">{phase==='stale'?'Comparaison périmée. Préparez les deux côtés à nouveau.':phase==='failed'?'La préparation a échoué. Vérifiez les modes et les indices demandés.':phase==='index-unavailable'?'Index absent ou obsolète : lancez explicitement une indexation pour le côté concerné, ou choisissez le mode Direct.':phase==='capacity-reached'?'Stockage temporaire saturé : libérez les anciens instantanés ou réduisez le périmètre.':phase==='permission-denied'?'Accès refusé : vérifiez les autorisations administrateur.':'Choisissez les deux Store Views et leurs modes de lecture, puis préparez la comparaison.'}</div>}
+  {a.store_id===b.store_id&&a.website_id===b.website_id&&<Message kind="notice">Vous comparez la même Store View avec elle-même.</Message>}
+  {!prepared&&av&&bv&&av.locale!==bv.locale&&<Message kind="notice">Langues différentes ({av.locale} et {bv.locale}) : il est normal que les textes diffèrent.</Message>}
+  <div className="tm-actions"><button className="action-primary" disabled={!a.store_id||!b.store_id||phase==='preparing'} onClick={prepare}>Comparer</button><button className="action-default" disabled={phase==='preparing'} onClick={()=>{const oldA=a;change('a',b);setB(oldA);}}>Inverser A et B</button>{phase==='preparing'&&<><progress aria-label="Lecture de A puis de B"/><span role="status">Lecture de A, puis de B…</span><button className="action-default" onClick={()=>{prepareAbort.current?.abort();sequence.current++;setPhase('unprepared');setError('Préparation interrompue.');}}>Annuler l’attente</button></>}</div>
+  {error&&<Message kind="error" onClose={()=>setError('')}>{error}</Message>}
+  {preferencesNotice&&<Message kind={preferencesConflict||preferencesResetRequired?'warning':'notice'} onClose={()=>setPreferencesNotice('')}>{preferencesNotice}{preferencesConflict?' Rechargez les préférences avant de les enregistrer à nouveau.':''}</Message>}
+  {!prepared&&phase!=='preparing'&&<div className="tm-empty" role="status">{phase==='stale'?'Cette comparaison a expiré. Relancez-la.':phase==='failed'?'La comparaison a échoué. Relancez-la.':phase==='index-unavailable'?'Un index vient de changer. Relancez la comparaison.':phase==='capacity-reached'?'Stockage temporaire plein : supprimez les fichiers expirés dans Maintenance.':phase==='permission-denied'?'Accès refusé : vérifiez vos autorisations administrateur.':'Choisissez deux Store Views, puis cliquez sur « Comparer ».'}</div>}
   {prepared&&<>
-   <div className="tm-compare-meta"><span>Comparaison privée préparée · expiration serveur annoncée : {Math.round(prepared.expires_in/60)} min</span>{prepared.warnings.map(w=><span key={w} className="tm-compare-warning">{w}</span>)}</div>
-   <div className="tm-compare-toolbar"><form onSubmit={e=>{e.preventDefault();setFilter('q',search);}}><label>Clé ou valeur traduite<input aria-label="Rechercher dans la comparaison" maxLength={256} value={search} onChange={e=>setSearch(e.target.value)}/></label><button>Rechercher</button></form><fieldset><legend>Afficher les différences</legend>{axes.map(axis=><label key={axis}><input type="checkbox" aria-label={'Différence '+axisLabels[axis]} checked={filters.axes.includes(axis)} onChange={e=>setFilter('axes',e.target.checked?[...filters.axes,axis]:filters.axes.filter(x=>x!==axis))}/>{axisLabels[axis]}</label>)}</fieldset></div>
-   <details className="tm-advanced"><summary>Filtres avancés</summary><div className="tm-compare-fields"><label>Type<input maxLength={256} value={filters.kind} onChange={e=>setFilter('kind',e.target.value)} placeholder="php, js, mixed…"/></label>{(['a','b'] as const).map(side=><React.Fragment key={side}><label>Statut {side.toUpperCase()}<input maxLength={256} value={filters[sideFilterKeys[side].status]} onChange={e=>setFilter(sideFilterKeys[side].status,e.target.value)}/></label><label>Provenance {side.toUpperCase()}<input maxLength={256} value={filters[sideFilterKeys[side].source]} onChange={e=>setFilter(sideFilterKeys[side].source,e.target.value)}/></label></React.Fragment>)}</div></details>
-   <div className="tm-compare-summary" role="status">{loading?'Chargement des différences…':<>{pageData?.total??0} résultat(s) filtré(s) sur {pageData?.unfiltered_total??0} clé(s) · {axes.map(axis=>`${axisLabels[axis]} : ${pageData?.counts[axis]??0}`).join(' · ')}</>}</div>
-   <div className="tm-compare-sort"><label>Tri<select aria-label="Tri comparaison" value={sort} onChange={e=>{setSort(e.target.value);setPage(1);}}><option value="phrase">Clé originale</option><option value="value_a">Valeur A</option><option value="value_b">Valeur B</option><option value="difference">Différences</option></select></label><label>Ordre<select aria-label="Ordre comparaison" value={direction} onChange={e=>{setDirection(e.target.value as 'ASC'|'DESC');setPage(1);}}><option value="ASC">Croissant</option><option value="DESC">Décroissant</option></select></label><label>Lignes<select aria-label="Taille page comparaison" value={size} onChange={e=>{setSize(Number(e.target.value));setPage(1);}}>{[25,50,100,200].map(n=><option key={n} value={n}>{n}</option>)}</select></label></div>
-   <div className="tm-table-wrap"><table className="tm-compare-table"><thead><tr><th>Clé originale</th><th>Valeur A · {av?.code||a.store_id}</th><th>Valeur B · {bv?.code||b.store_id}</th>{displayColumns.differences&&<th>Différences</th>}{displayColumns.explanation&&<th>Explication</th>}</tr></thead><tbody>{pageData?.items.map(row=><tr key={row.key_hash}><td><span className="tm-clamp">{row.phrase}</span></td>{(['a','b'] as const).map(side=><td key={side}><span className="tm-clamp">{shownValue(row[side].effective_value,row[side].inventory_present)}</span><small>{row[side].kind} · {row[side].status}</small></td>)}{displayColumns.differences&&<td>{axes.filter(axis=>row.differences[axis]).map(axis=><span key={axis} className="tm-badge">{axisLabels[axis]}</span>)}{!axes.some(axis=>row.differences[axis])&&'Aucune'}</td>}{displayColumns.explanation&&<td><button disabled={detailBusy} onClick={e=>openDetail(row,e)}>Pourquoi cette traduction ?</button></td>}</tr>)}{!loading&&pageData?.items.length===0&&<tr><td colSpan={3+Number(displayColumns.differences)+Number(displayColumns.explanation)}>Aucune clé ne correspond à ces filtres.</td></tr>}</tbody></table></div>
-   <nav className="tm-pagination" aria-label="Pages du comparateur"><button disabled={loading||page<=1} onClick={()=>setPage(p=>Math.max(1,p-1))}>Précédent</button><span>Page {page} / {pages}</span><button disabled={loading||page>=pages} onClick={()=>setPage(p=>p+1)}>Suivant</button></nav>
+   {prepared.warnings.map(w=><Message key={w} kind="warning">{w}</Message>)}
+   <div className="tm-toolbar"><form role="search" onSubmit={e=>{e.preventDefault();setFilter('q',search);}}><input className="admin__control-text" aria-label="Rechercher dans la comparaison" placeholder="Texte original ou traduction…" maxLength={256} value={search} onChange={e=>setSearch(e.target.value)}/><button className="action-default">Rechercher</button></form></div>
+   <fieldset className="tm-axes"><legend className="admin__field-label">Montrer les textes qui diffèrent par :</legend>{axes.map(axis=><label key={axis}><input type="checkbox" aria-label={'Différence '+axisLabels[axis]} checked={filters.axes.includes(axis)} onChange={e=>setFilter('axes',e.target.checked?[...filters.axes,axis]:filters.axes.filter(x=>x!==axis))}/>{axisLabels[axis]} ({pageData?.counts[axis]??'…'})</label>)}{!filters.axes.length&&<span className="admin__field-note">Aucun critère : tous les textes sont affichés.</span>}</fieldset>
+   <details className="tm-details"><summary>Filtres, tri et affichage</summary>
+    <div className="tm-fields"><Field label="Type"><select className="admin__control-select" value={filters.kind} onChange={e=>setFilter('kind',e.target.value)}><option value="">Tous</option>{['php','js','mixed'].map(k=><option key={k} value={k}>{kinds[k]}</option>)}</select></Field>{(['a','b'] as const).map(side=><React.Fragment key={side}><Field label={'État '+side.toUpperCase()}><select className="admin__control-select" value={filters[sideFilterKeys[side].status]} onChange={e=>setFilter(sideFilterKeys[side].status,e.target.value)}><option value="">Tous</option>{['available','missing','identical','empty','overridden','absent'].map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></Field><Field label={'Source '+side.toUpperCase()}><input className="admin__control-text" maxLength={256} placeholder="Module ou fichier" value={filters[sideFilterKeys[side].source]} onChange={e=>setFilter(sideFilterKeys[side].source,e.target.value)}/></Field></React.Fragment>)}</div>
+    <div className="tm-fields"><Field label="Trier par"><select className="admin__control-select" aria-label="Tri comparaison" value={sort} onChange={e=>{setSort(e.target.value);setPage(1);}}><option value="phrase">Texte original</option><option value="value_a">Valeur A</option><option value="value_b">Valeur B</option><option value="difference">Différences</option></select></Field><Field label="Ordre"><select className="admin__control-select" aria-label="Ordre comparaison" value={direction} onChange={e=>{setDirection(e.target.value as 'ASC'|'DESC');setPage(1);}}><option value="ASC">Croissant</option><option value="DESC">Décroissant</option></select></Field><Field label="Densité"><select className="admin__control-select" aria-label="Densité de la comparaison" value={density} onChange={e=>setDensity(e.target.value as Density)}><option value="comfortable">Confortable</option><option value="compact">Compacte</option></select></Field>
+     <label className="tm-check"><input type="checkbox" checked={displayColumns.differences} onChange={e=>setDisplayColumns(x=>({...x,differences:e.target.checked}))}/>Colonne Différences</label><label className="tm-check"><input type="checkbox" checked={displayColumns.explanation} onChange={e=>setDisplayColumns(x=>({...x,explanation:e.target.checked}))}/>Colonne Explication</label></div>
+    <div className="tm-actions"><button className="action-default" disabled={!preferencesReady||preferencesBusy||preferencesResetRequired} onClick={()=>persistPreferences()}>Enregistrer mon affichage</button><button className="action-tertiary" onClick={resetDisplay}>Affichage par défaut</button><button className="action-tertiary" disabled={preferencesBusy} onClick={readPreferences}>Recharger les préférences</button><button className="action-tertiary" disabled={!preferencesReady||preferencesBusy} onClick={()=>persistPreferences(true)}>Réinitialiser mes préférences enregistrées</button></div>
+   </details>
+   <div className="tm-grid-top"><strong role="status">{loading||!pageData?'Chargement…':`${count(pageData.total,'texte')} sur ${pageData.unfiltered_total.toLocaleString('fr-CH')}`}</strong><Pager label="Pages du comparateur" page={page} pages={pages} busy={loading} onPage={setPage} size={size} onSize={n=>{setSize(n);setPage(1);}}/></div>
+   <div className="tm-table-wrap" aria-busy={loading}><table className="data-grid tm-compare-table"><thead><tr><th>Texte original</th><th>Valeur A · {av?.code||a.store_id}</th><th>Valeur B · {bv?.code||b.store_id}</th>{displayColumns.differences&&<th>Différences</th>}{displayColumns.explanation&&<th>Explication</th>}</tr></thead><tbody>{pageData?.items.map(row=><tr key={row.key_hash}><td><span className="tm-clamp">{row.phrase}</span></td>{(['a','b'] as const).map(side=><td key={side}><span className="tm-clamp">{shownValue(row[side].effective_value,row[side].inventory_present)}</span>{row[side].inventory_present&&<small>{kinds[row[side].kind]||row[side].kind} · {labels[row[side].status]||row[side].status}</small>}</td>)}{displayColumns.differences&&<td>{axes.filter(axis=>row.differences[axis]).map(axis=>axisLabels[axis]).join(', ')||'Aucune'}</td>}{displayColumns.explanation&&<td><button className="action-tertiary" aria-label={'Expliquer '+row.phrase} disabled={detailBusy} onClick={e=>openDetail(row,e)}>Expliquer</button></td>}</tr>)}{!loading&&pageData?.items.length===0&&<tr><td colSpan={3+Number(displayColumns.differences)+Number(displayColumns.explanation)}>Aucun texte ne correspond à ces filtres.</td></tr>}</tbody></table></div>
   </>}
-  {detail&&<div className="tm-compare-dialog-backdrop"><div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Pourquoi cette traduction ?" className="tm-compare-dialog"><div className="tm-compare-heading"><div><h3>Pourquoi cette traduction ?</h3><p className="tm-compare-phrase">{detail.phrase}</p></div><button autoFocus onClick={closeDetail}>Fermer</button></div><p className="tm-muted">Les sources sont observées ; l’ordre ou la priorité effective ne sont affirmés que lorsque les données les indiquent.</p><div className="tm-compare-pair"><ExplainSide label="A" value={detail.a}/><ExplainSide label="B" value={detail.b}/></div></div></div>}
+  {detail&&<><div className="modals-overlay" onClick={closeDetail}/><div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Pourquoi cette traduction ?" className="modal-popup _show tm-popup"><div className="modal-inner-wrap"><header className="modal-header"><h1 className="modal-title">Pourquoi cette traduction ?</h1><button autoFocus className="action-close" aria-label="Fermer (Échap)" title="Fermer (Échap)" onClick={closeDetail}/></header><div className="modal-content"><div className="tm-box tm-phrase">{detail.phrase.trim()}</div><div className="tm-compare-pair"><ExplainSide label="A" value={detail.a}/><ExplainSide label="B" value={detail.b}/></div><p className="admin__field-note">Les sources sont observées ; la priorité n’est indiquée que lorsqu’elle est prouvée.</p></div></div></div></>}
  </section>;
 }

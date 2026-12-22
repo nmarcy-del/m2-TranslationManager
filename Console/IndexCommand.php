@@ -9,7 +9,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 class IndexCommand extends Command
 {
-    public function __construct(private \Del001\TranslationManager\Model\Workspace\Indexing $indexer, private \Del001\TranslationManager\Model\Workspace\Gate $gate) { parent::__construct(); }
+    public function __construct(private \Del001\TranslationManager\Model\Workspace\Indexing $indexer, private \Del001\TranslationManager\Model\Workspace\Gate $gate, private \Del001\TranslationManager\Model\Workspace\Reading $reading) { parent::__construct(); }
     protected function configure(): void
     {
         $this->setName('del001:translation:index')->setDescription('Index all translation sources for a store/locale/theme; controller is optional');
@@ -17,7 +17,10 @@ class IndexCommand extends Command
     }
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        try { $result=$this->gate->run(fn()=>$this->indexer->execute(new Scope((int)$input->getOption('store'),(string)$input->getOption('locale'),(int)$input->getOption('theme'),(string)$input->getOption('area')),(string)$input->getOption('controller-module'))); $output->writeln(json_encode($result,JSON_THROW_ON_ERROR)); return 0; }
+        try { $result=$this->gate->run(function() use($input) {
+            $result=$this->indexer->execute(new Scope((int)$input->getOption('store'),(string)$input->getOption('locale'),(int)$input->getOption('theme'),(string)$input->getOption('area')),(string)$input->getOption('controller-module'));
+            $this->reading->stampContext((int)$result['context_id']); return $result;
+        }); $output->writeln(json_encode($result,JSON_THROW_ON_ERROR)); return 0; }
         catch (\Throwable $e) { $output->writeln('<error>'.htmlspecialchars($e->getMessage()).'</error>'); return 1; }
     }
 }

@@ -3,9 +3,10 @@ declare(strict_types=1);
 namespace Del001\TranslationManager\Model\Workspace;
 use Del001\TranslationManager\Model\{WebsiteScope,Scope};
 use Del001\TranslationManager\Model\ResourceModel\Storage;
+use Magento\Framework\Component\ComponentRegistrar;
 class Reading
 {
-    public function __construct(private Catalog $catalog, private WebsiteScope $websites, private Storage $storage) {}
+    public function __construct(private Catalog $catalog, private WebsiteScope $websites, private Storage $storage, private ComponentRegistrar $registrar) {}
     public function metadataDirectory(): string
     {
         $p=dirname($this->catalog->directory()).'/index_metadata';
@@ -14,7 +15,19 @@ class Reading
     public static function stampKey(string $scope,string $controller,string $module=''): string {return hash('sha256',$scope.'|'.$controller.'|'.$module);}
     public static function filesUnchanged(array $files): bool
     {
-        foreach($files as $path=>$signature){clearstatcache(true,$path);$current=is_file($path)?[filemtime($path),filesize($path)]:null;if($current!==$signature)return false;}return true;
+        foreach($files as $path=>$signature){clearstatcache(true,$path);if(self::signature($path)!==$signature)return false;}return true;
+    }
+    private static function signature(string $path): ?array {return is_file($path)?[filemtime($path),filesize($path)]:null;}
+    /** Files that can change the result even if they did not exist yet: a null signature detects their creation. */
+    private function expected(array $context): array
+    {
+        ['locale'=>$locale,'area'=>$area]=$context;$chain=$this->websites->chain((int)$context['theme_id'],$area);$csv='/'.$locale.'.csv';$paths=[BP.'/app/etc/config.php'];
+        foreach($this->registrar->getPaths(ComponentRegistrar::MODULE) as $root){$paths[]=$root.'/i18n'.$csv;}
+        foreach($this->registrar->getPaths(ComponentRegistrar::LANGUAGE) as $root){$paths[]=$root.$csv;}
+        $themes=$this->registrar->getPaths(ComponentRegistrar::THEME);
+        foreach($chain as $theme){if(isset($themes[$area.'/'.$theme['code']])){$paths[]=$themes[$area.'/'.$theme['code']].'/i18n'.$csv;}}
+        if($chain){$paths[]=BP.'/pub/static/'.$area.'/'.$chain[0]['code'].'/'.$locale.'/js-translation.json';}
+        return $paths;
     }
     public function forgetMetadata(array $context): void
     {
@@ -37,7 +50,8 @@ class Reading
             $s=json_decode(file_get_contents($stamp),true,512,JSON_THROW_ON_ERROR);
             if (($s['generation']??'')!==$c['generation']) { $out['source_check']='unverified'; }
             else {
-                $out['source_check']='metadata';
+                // Stamps written before expected() cannot reveal a new dictionary.
+                $out['source_check']=array_key_exists(BP.'/app/etc/config.php',$s['files'])?'metadata':'legacy-unverified';
                 if(!self::filesUnchanged($s['files'])){$out['state']='obsolete';}
             }
         }
@@ -45,16 +59,22 @@ class Reading
     }
     public function stamp(array $result,int $user): void
     {
-        $data=$this->catalog->read($result['token'],$user);$db=$this->storage->db();
+        $data=$this->catalog->read($result['token'],$user);
         foreach ($data['contexts'] as $context) {
-            if (!isset($context['index_id'])) { continue; }
-            $c=$db->fetchRow($db->select()->from($this->storage->table('context'))->where('id = ?',$context['index_id']));$files=[];
-            foreach ($context['rows'] as $row) { foreach ($this->catalog->sources($data,$row) as $s) {
-                $path=(string)$s['path'];$path=str_starts_with($path,'/')?$path:(defined('BP')?BP.'/':'').$path;
-                if (is_file($path)) { $files[$path]=[filemtime($path),filesize($path)]; }
-            } }
-            $path=$this->stampPath($c);$temp=$path.'.tmp-'.bin2hex(random_bytes(4));file_put_contents($temp,json_encode(['generation'=>$c['generation'],'files'=>$files],JSON_THROW_ON_ERROR));chmod($temp,0600);rename($temp,$path);
+            if (isset($context['index_id'])) { $this->stampContext((int)$context['index_id']); }
         }
+    }
+    /** Record the source files of a stored index, so that indexState() can tell whether it is still current. */
+    public function stampContext(int $id): void
+    {
+        $db=$this->storage->db();$c=$db->fetchRow($db->select()->from($this->storage->table('context'))->where('id = ?',$id));$files=[];
+        $paths=$db->fetchCol($db->select()->distinct()->from($this->storage->table('occurrence'),'path')->where('context_id = ?',$id)->where('generation = ?',$c['generation']));
+        foreach ($paths as $path) {
+            $path=str_starts_with($path,'/')?$path:BP.'/'.$path;
+            if (is_file($path)) { $files[$path]=self::signature($path); }
+        }
+        foreach ($this->expected($c) as $path) { $files[$path]=self::signature($path); }
+        $path=$this->stampPath($c);$temp=$path.'.tmp-'.bin2hex(random_bytes(4));file_put_contents($temp,json_encode(['generation'=>$c['generation'],'files'=>$files],JSON_THROW_ON_ERROR));chmod($temp,0600);rename($temp,$path);
     }
     public function open(array $p,int $user): array
     {

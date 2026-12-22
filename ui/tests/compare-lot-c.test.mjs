@@ -63,5 +63,5 @@ test('density is a presentation option and neither mode nor tokens persisted',()
 test('comparison stays read only and no implicit index jobs',()=>{
  assert.doesNotMatch(ui,/workspaceSave|workspaceRestore|workspaceImport|workspaceExport/);
  assert.match(ui,/onClick=\{prepare\}/);
- assert.match(ui,/Indexer \{label\} explicitement/);
+ assert.doesNotMatch(ui,/prepareWorkspace/);
 });

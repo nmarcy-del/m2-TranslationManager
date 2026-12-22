@@ -21,6 +21,30 @@ Corrections issues de la recette sur un vrai Magento 2.4.8 (22/12/2026) :
 | `Plugin/Translate.php`, `Model/CurrentScope.php` | Les surcharges de la boutique manquaient dans l'API REST du tunnel de commande (titres des totaux) et dans les e-mails de commande | La zone demandée par Magento passe avant celle de la requête, et l'API REST utilise les surcharges et le thème de la Store View |
 | `qa/regressions_v040.php`, `qa/snapshots_v040.php` (ajouts) | — | Tests autonomes : ACL/menu, détail, stockage, import/export, dictionnaire JS, API REST et e-mails |
 
+## Interface d'administration (22/12/2026)
+
+Refonte des écrans, sans changement d'API, de droits ni de schéma :
+
+- Boutons, champs, grilles, onglets, messages, volet et fenêtre utilisent les classes natives de Magento. `Del001_AdminUiColorSwap` les recolore donc comme le reste de l'administration. Les quelques surfaces propres au module lisent ses variables `--del001-*`, avec la couleur native de Magento en repli.
+- `ui/src/style.css` et `ui/src/compare.css` ne contiennent plus que la mise en page.
+- Onglet « Explorer » renommé « Traductions » ; « Maintenance » devient un onglet.
+- Modification dans un volet : champ juste sous le texte original, sources et historique repliés.
+- Dans les assistants, une étape reste fermée tant qu'il lui manque un prérequis. L'export passe de cinq à quatre étapes, l'import de cinq à quatre.
+- Comparateur : un bouton « Comparer » ; filtres, tri et préférences sont repliés et n'apparaissent qu'avec un résultat. « Indexer A / B » n'apparaît que si l'index est utilisé.
+- La liste des traductions se met à jour quand un import se termine ; elle restait périmée jusqu'à la recherche suivante.
+- Vocabulaire : « Fichiers actuels » / « Index enregistré » au lieu des modes direct et indexé, états et types traduits.
+
+### Simplification (même jour)
+
+- Trois onglets au lieu de six : « Traductions », « CSV » (Importer et Exporter) et « Historique des tâches ». « Comparer deux Store Views » et « Maintenance » sont des liens à droite des onglets.
+- La source des données n'est plus demandée, ni dans la liste ni dans le comparateur : index s'il est vérifié à jour, sinon fichiers. Les boutons « Indexer A / B » du comparateur disparaissent ; l'index se crée depuis « Traductions ».
+- `Model/Workspace/Reading.php` : un index devient obsolète quand un dictionnaire apparaît après l'indexation, ce qui passait inaperçu. Nouvelle dépendance de constructeur, donc `setup:di:compile` obligatoire.
+- `del001:translation:index` enregistre les mêmes empreintes de fichiers que l'écran. Sans elles, son index aurait été ignoré.
+- « Limiter à un module » et « Module du contrôleur » étaient rangés dans « Opérations » mais restreignaient aussi la liste et les exports sans le dire. Ils passent dans « Options avancées », avec un bandeau et un bouton « Tout afficher ».
+- Présentation plus dense : onglets soulignés, séparateurs fins, valeurs techniques à chasse fixe. Couleurs inchangées.
+
+`LOT_B_UI.md` décrit l'ancienne interface.
+
 ## Mise à jour d'un site existant
 
 Un `js-translation.json` généré par une version précédente peut contenir d'anciennes surcharges. `setup:static-content:deploy` ne remplace pas ce fichier s'il existe déjà : il faut le supprimer d'abord.
@@ -38,4 +62,4 @@ php bin/magento cache:clean full_page
 
 Fichier `workspaces/<jeton>.json` : la ligne `DEL001TM1`, une ligne JSON (`owner`, `expires`, `references`, `direct_scopes`, `sha256` du contenu compressé), puis le JSON en gzip. Les anciens fichiers en JSON simple restent lus et nettoyés. La limite de 64 Mio porte sur le JSON décompressé, pour borner la mémoire ; le quota de 256 Mio compte les octets sur disque. Les règles d'expiration et de rétention de `docs/v033/LIFECYCLE.md` ne changent pas.
 
-Aucun changement de schéma SQL ni de fichier sous `ui/` : le bundle livré reste celui de `BUILD_PROVENANCE.json`.
+Aucun changement de schéma SQL.
