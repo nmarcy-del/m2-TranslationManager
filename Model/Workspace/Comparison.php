@@ -140,8 +140,7 @@ class Comparison
             throw new \InvalidArgumentException('Invalid comparison key.');
         }
         $sides = $this->load($token, $user);
-        $rows = $this->collect($sides);
-        $row = $rows[$hash] ?? null;
+        $row = $this->collect($this->only($sides, $hash))[$hash] ?? null;
         if (!$row || $row['phrase'] !== $phrase) {
             throw new \InvalidArgumentException('Comparison key and phrase do not match.');
         }
@@ -229,6 +228,17 @@ class Comparison
         return ['scope' => $binding['scope'], 'read_mode' => $binding['read_mode'],
             'generation' => $binding['generation'], 'website_id' => $binding['selection']['website_id'],
             'store_id' => $binding['selection']['store_id']];
+    }
+
+    /** Same sides reduced to one key, so a detail does not rebuild the whole union. */
+    private function only(array $sides, string $hash): array
+    {
+        foreach ($sides as &$side) {
+            $scope = $side['context']['hash'];
+            $side['data']['contexts'][$scope]['rows'] = array_intersect_key($side['data']['contexts'][$scope]['rows'], [$hash => true]);
+            $side['overrides'][$scope] = array_intersect_key($side['overrides'][$scope] ?? [], [$hash => true]);
+        }
+        return $sides;
     }
 
     /** Build an A/B union. Hash collisions with differing phrases are hard failures. */

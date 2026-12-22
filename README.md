@@ -1,13 +1,29 @@
-> **SOURCE CANDIDATE V0.4.0 — NON INSTALLABLE :** les assets React `app.js` / `app.css` sont volontairement absents tant que `scripts/build_release_v040.py` (à la racine du paquet source) n’a pas effectué la double compilation, la preuve et tous les tests. La V0.3.4 reste la référence installée. Voir `README_LOT_C.md`.
+# Del001 Translation Manager V0.4.0
 
-# Del001 Translation Manager V0.3.4
+Module Magento 2 pour consulter, modifier, importer, exporter et comparer les traductions de chaque Store View.
 
-Base exclusive : V0.3.3 fournie. Correctif d'export multilingue/multistore : chaque colonne possède une locale et une Store View explicites. La locale d'administration ne détermine jamais les valeurs exportées. Les contextes manquants sont préparés sans job de découverte ; les contextes valides peuvent être réutilisés.
+Nouveautés V0.4.0 : comparaison en lecture seule de deux Store Views et préférences d'affichage par administrateur.
 
-Le moteur natif, Catalog, les priorités de thèmes, le writer, l'historique, le schéma SQL et les limites de stockage V0.3.3 restent conservés. La rétention des aperçus est étendue à toutes leurs sources. Aucune fonctionnalité V0.4.
+## Installation
 
-Installer uniquement module/ dans app/code/Del001/TranslationManager, ou utiliser le ZIP module plat. Ne jamais déployer qa/ : il contient des doubles PHP et des fixtures. Les sources React, configurations, lockfile et assets correspondants sont inclus, sans node_modules.
+1. Copier le module dans `app/code/Del001/TranslationManager`, sans le dossier `qa/` (tests).
+2. Lancer `bin/magento setup:upgrade`, puis `bin/magento setup:di:compile`.
+3. Ouvrir Contenu > Translation Manager.
 
-Lire docs/v034/UPDATE_ROLLBACK.md avant installation : le constructeur Transfers reçoit une nouvelle dépendance et les anciennes classes DI doivent être traitées. Contrats et limites dans API_EXPORT.md ; résultats PASS/FAIL/NON TESTÉ dans TEST_REPORT.md ; fichiers dans CHANGES.md et FILE_CHANGES.json ; compilation dans BUILD_PROVENANCE.json. Les documents V0.3.1/2/3 sont historiques.
+Les assets React compilés sont inclus ; leurs sources sont dans `ui/`. Pour une mise à jour, lire d'abord `docs/v040/UPDATE_ROLLBACK.md` : les rôles administrateur limités doivent être ré-enregistrés.
 
-Aucun Magento ou dépôt utilisateur modifié. Les tests locaux et simulés ne constituent pas une recette Magento réelle.
+## État
+
+Testé sur Magento Open Source 2.4.8 et PHP 8.4. Les autres versions n'ont pas été testées. Résultats et limites : `docs/v040/TEST_REPORT.md`.
+
+## Tests
+
+    php qa/regressions_v040.php
+    node --test ui/tests/*.mjs
+
+## Documentation
+
+- `docs/v040/` : version courante.
+- `docs/v034/API_EXPORT.md` : contrat d'export, toujours valable.
+- `docs/v031/` à `docs/v034/` : historique.
+- `docs/JOURNAL_REPRISE.md` : état du chantier.

@@ -24,6 +24,15 @@ class WebsiteScope
         }
         return $out;
     }
+    /** websites() plus each view's frontend theme chain; left out when Magento cannot resolve a theme. */
+    public function websitesWithThemes(): array
+    {
+        $out=$this->websites();
+        foreach ($out as &$w) {
+            try { $w['views']=$this->resolve(['website_id'=>$w['id']])['views']; } catch (\InvalidArgumentException $e) { continue; }
+        } unset($w);
+        return $out;
+    }
     /** New normal route selects ONE frontend Store View. resolve() retains the advanced V0.3 union. */
     public function selection(array $p): array
     {

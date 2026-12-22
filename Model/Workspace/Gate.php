@@ -6,10 +6,10 @@ class Gate
 {
     private int $depth=0;
     public function __construct(private \Magento\Framework\Lock\LockManagerInterface $locks) {}
-    public function run(callable $operation)
+    public function run(callable $operation, int $wait=0)
     {
         if ($this->depth) { return $operation(); }
-        if (!$this->locks->lock('del001_tm_workspace_ops',0)) { throw new \DomainException('Une opération Translation Manager est en cours. Réessayez après sa fin ; aucune purge effectuée.'); }
+        if (!$this->locks->lock('del001_tm_workspace_ops',$wait)) { throw new \DomainException('Une opération Translation Manager est en cours. Réessayez après sa fin ; aucune purge effectuée.'); }
         $this->depth++;
         try { return $operation(); } finally { $this->depth--; $this->locks->unlock('del001_tm_workspace_ops'); }
     }
