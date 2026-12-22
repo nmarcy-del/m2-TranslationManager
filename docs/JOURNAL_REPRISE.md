@@ -29,19 +29,15 @@
 - Simplification de l'interface (lot 1) : trois onglets, source automatique, limite de module visible. PASS dans Chromium. Proposés ensuite, non validés : édition de plusieurs Store Views, export sur une page, alerte sur les surcharges dormantes, suppressions.
 - Documentation : `docs/GUIDE_UTILISATEUR.md` et `docs/GUIDE_TECHNIQUE.md`, écrits d'après le code, captures dans `docs/images/`. À tenir à jour avec l'écran. L'exemple d'écriture en PHP n'a pas été exécuté.
 - Décision : pas de tâche cron pour réécrire `js-translation.json`, commun à toutes les Store Views d'un même thème et d'une même langue.
+- Recette du lot 1 terminée : droits partiels (`view`, `view,import`, `view,export`) à l'écran et côté serveur, message « Surcharge retirée » : PASS. Droits du rôle de démo restaurés. Constat mineur, non corrigé : sans droit d'export, les cases à cocher de la liste restent affichées mais ne servent à rien.
 
-**Prochaine étape** : finir la recette du lot 1, dans un onglet à soi (ne pas toucher à celui de Nathan) :
-1. Droits partiels, avec le rôle jetable `tm_recette_nav` : `php /tmp/tmdemo/tm_role.php view` (puis `view,import` et `view,export`), recharger l'écran, vérifier onglets et boutons, puis **toujours** `php /tmp/tmdemo/tm_role.php restore`, qui doit répondre « identique : true ».
-2. Revoir à l'écran le message « Surcharge retirée ».
-3. Reporter le résultat dans `TEST_REPORT.md`, régénérer `MANIFEST.sha256`, commiter, donner à Nathan la commande de push.
+**Prochaine étape** : à confirmer par Nathan, une autre version de Magento, ou la suite proposée de la simplification de l'interface.
 
-Ensuite, à confirmer par Nathan : une autre version de Magento.
-
-**État de démo à nettoyer quand Nathan dit avoir fini de jouer** : compte et rôle `tm_recette_nav`, surcharge « Add to Cart » → « Hop, au panier ! », tâches 69 à 72. Se déconnecter d'abord dans l'onglet, puis `php /tmp/tmdemo/ui_data.php end`, `php /tmp/tmdemo/nav_account.php delete`, supprimer `/tmp/tmdemo` et `/tmp/tm_state.php` du conteneur. Vérifier avant que les lignes au-dessus de `ui_base.json` viennent bien de ce compte. Palette `dark` et modules installés : à garder.
+**État de démo à nettoyer quand Nathan dit avoir fini de jouer** : compte et rôle `tm_recette_nav`, surcharge « Add to Cart » → « Hop, au panier ! », tâches 69 à 72, historique de « Add to Compare » (surcharge de recette posée puis retirée). Se déconnecter d'abord dans l'onglet, puis `php /tmp/tmdemo/ui_data.php end`, `php /tmp/tmdemo/nav_account.php delete`, supprimer `/tmp/tmdemo` et `/tmp/tm_state.php` du conteneur. Vérifier avant que les lignes au-dessus de `ui_base.json` viennent bien de ce compte. Palette `dark` et modules installés : à garder.
 
 **Piège** : la première visite de la boutique génère `js-translation.json` et rend l'index périmé, ce qui est normal.
 
-**Non testé** : interface refondue avec des droits partiels, stratégie JS « embedded », vrai Varnish, client connecté dans un navigateur, e-mails de facture, d'expédition et d'avoir, GraphQL et SOAP (sans surcharges), Magento 2.4.5 à 2.4.7 et 2.4.9, mise à jour et retour arrière en mode production.
+**Non testé** : droits `edit`, `index` ou `maintenance` isolés, stratégie JS « embedded », vrai Varnish, client connecté dans un navigateur, e-mails de facture, d'expédition et d'avoir, GraphQL et SOAP (sans surcharges), Magento 2.4.5 à 2.4.7 et 2.4.9, mise à jour et retour arrière en mode production.
 
 **Reporté** : rapport CSV comparatif ; association des colonnes `locale@store_code` (recompilation de l'UI) ; réutiliser un instantané encore valide si le quota gêne (environ 50 lectures directes par heure).
 

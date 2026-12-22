@@ -32,7 +32,9 @@ Environnement : Magento Open Source 2.4.8, PHP 8.4, MariaDB 11.4, sessions Redis
 | Couleurs : natif, `dark`, `green`, `nord-snow-blue`, `native-extended-blue`, avec le CSS produit par `Del001_AdminUiColorSwap` 2.0.2 | PASS, contraste d'au moins 4,5 mesuré sur tous les textes actifs, sauf le bouton principal orange natif de Magento (3,66). CSS injecté, module non installé pour cet essai |
 | 10 appels `jobs` pendant 2 lectures directes | PASS (6 erreurs 500 avant correction) |
 | Ancien et nouveau détail sur 20 clés réelles | PASS, 0 écart |
-| `node --test ui/tests/*.mjs` | PASS, 42/42 |
+| Droits partiels dans Chromium, rôles « view », « view, import » et « view, export » : onglets et boutons limités aux droits du rôle, traduction en lecture seule, et refus 403 du serveur pour les actions non permises (modification, import, export, index, maintenance) | PASS |
+| Retrait d'une surcharge à l'écran : message « Surcharge retirée », traduction d'origine de retour dans la liste | PASS |
+| `node --test ui/tests/*.mjs` | PASS, 47/47 |
 | `php qa/regressions_v040.php`, `php qa/snapshots_v040.php` | PASS |
 
 ## Temps de la comparaison (CLI, avant optimisation du détail)
@@ -71,4 +73,4 @@ La Store View réelle testée compte environ 10 000 clés. Les paliers supérieu
 
 ## Non testé
 
-Interface refondue : Firefox et Safari, lecteur d'écran, rôles à droits partiels. Magento 2.4.5, 2.4.6, 2.4.7 et 2.4.9 ; rendu dans un navigateur pour un client connecté, e-mails de facture, d'expédition et d'avoir, API SOAP et GraphQL (sans surcharges) ; CSP en mode bloquant ; sessions en fichiers ou en base ; mise à jour et retour arrière en mode production.
+Interface refondue : Firefox et Safari, lecteur d'écran, rôles « edit », « index » ou « maintenance » isolés. Magento 2.4.5, 2.4.6, 2.4.7 et 2.4.9 ; rendu dans un navigateur pour un client connecté, e-mails de facture, d'expédition et d'avoir, API SOAP et GraphQL (sans surcharges) ; CSP en mode bloquant ; sessions en fichiers ou en base ; mise à jour et retour arrière en mode production.
