@@ -23,6 +23,7 @@ Environnement : Magento Open Source 2.4.8, PHP 8.4, MariaDB 11.4, sessions Redis
 | Commande invité en HTTP (Luma, fr_FR, surcharges actives) : page panier, totaux REST, commande, page de succès | PASS après correction ; avant, titres des totaux REST non surchargés |
 | E-mail de commande, envoyé par l'API REST puis renvoyé dans le contexte de l'administration | PASS après correction ; avant, aucune surcharge dans l'e-mail de l'API REST |
 | Même commande dans Chromium : bouton produit, mini-panier, panier, tunnel, champs vides, page de succès, e-mail | PASS, console sans erreur JavaScript ; une balise HTML dans la surcharge du bouton de commande s'affiche en texte |
+| Retour en 0.3.4 puis mise à jour en 0.4.0, avec surcharges, historique, index et rôle limité | PASS, données identiques à chaque étape ; index et surcharge créés en 0.3.4 conservés en 0.4.0 |
 | 10 appels `jobs` pendant 2 lectures directes | PASS (6 erreurs 500 avant correction) |
 | Ancien et nouveau détail sur 20 clés réelles | PASS, 0 écart |
 | `node --test ui/tests/*.mjs` | PASS, 42/42 |
@@ -59,9 +60,9 @@ La Store View réelle testée compte environ 10 000 clés. Les paliers supérieu
 - Varnish : seule la purge a été vérifiée, avec un faux serveur. L'enregistrement l'envoie bien, par le cache de page de Magento.
 - Stratégie de traduction JS « embedded » de Magento (`dev/js/translate_strategy`, « dictionary » par défaut) : non testée. À la lecture du code, les textes sont écrits dans les fichiers JS au déploiement, donc une surcharge y serait figée.
 - La validation de formulaire de Magento affiche les messages comme du HTML : une balise dans une surcharge JS y est interprétée. Le mini-panier l'affiche en texte.
-- Sélecteur de langue avec le cache de page intégré : si l'accueil est déjà en cache, il reste dans la langue précédente. Reproduit à l'identique avec le code boutique du module neutralisé, mais pas avec le module désactivé.
+- Sélecteur de langue avec le cache de page intégré : si une page est déjà en cache, elle reste dans la langue précédente. Le module n'est pas en cause : même résultat avec le module désactivé.
 - Cron Magento : une tâche à la fois, en mode `default`. Les volumes et les autres recettes sont passés par `bin/magento del001:translation:jobs`.
 
 ## Non testé
 
-Magento 2.4.5, 2.4.6, 2.4.7 et 2.4.9 ; commande d'un client connecté, e-mails asynchrones, API SOAP et GraphQL (sans surcharges) ; CSP en mode bloquant ; sessions en fichiers ou en base ; rollback.
+Magento 2.4.5, 2.4.6, 2.4.7 et 2.4.9 ; commande d'un client connecté, e-mails asynchrones, API SOAP et GraphQL (sans surcharges) ; CSP en mode bloquant ; sessions en fichiers ou en base ; mise à jour et retour arrière en mode production.

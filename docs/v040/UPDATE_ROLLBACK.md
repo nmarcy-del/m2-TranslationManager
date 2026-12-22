@@ -1,6 +1,6 @@
 # Mise à jour V0.3.4 → V0.4.0 et retour arrière
 
-Procédure exécutée sur Magento 2.4.8 en installation neuve du module. La mise à jour depuis une V0.3.4 déjà en place et le retour arrière n'ont pas été testés.
+Mise à jour et retour arrière exécutés sur Magento 2.4.8 en mode `default`, avec des surcharges, un historique, un index et un rôle limité : aucune donnée perdue. Non testés : mode production, interface d'administration dans un navigateur après chaque bascule.
 
 ## Mise à jour
 
@@ -15,5 +15,6 @@ Procédure exécutée sur Magento 2.4.8 en installation neuve du module. La mise
 
 1. Maintenance activée, cron arrêté, jobs terminés ou annulés.
 2. Remettre le code V0.3.4 et relancer `setup:di:compile`.
-3. Avant tout `setup:upgrade` avec l'ancien code, sauvegarder `del001_tm_admin_preference` : le schéma déclaratif peut supprimer une table absente de `db_schema.xml`. Elle ne contient que des préférences d'affichage.
+3. `setup:upgrade` avec l'ancien code laisse `del001_tm_admin_preference` en place (vérifié). Elle ne contient que des préférences d'affichage, ignorées par la V0.3.4.
 4. Vider `var/del001_translation_manager/workspaces/` avant de relancer l'ancien code. La V0.3.4 ne sait pas lire les instantanés compressés : elle les garderait indéfiniment et ils occuperaient le quota. Ce dossier ne contient que des aperçus temporaires.
+5. Les défauts corrigés en V0.4.0 reviennent avec l'ancien code : voir `CHANGES.md`.
