@@ -19,6 +19,7 @@ Environnement : Magento Open Source 2.4.8, PHP 8.4, MariaDB 11.4, sessions Redis
 | `deploy:mode:set production` avec des surcharges actives, puis boutique et administration dans Chromium | PASS, aucune surcharge figée, console sans erreur |
 | `setup:static-content:deploy` (Luma, stratégies `quick`, `standard`, `compact`) | PASS si `js-translation.json` est supprimé avant ; sans la correction, la surcharge y est figée dans les trois cas |
 | 10 000 changements en un import | PASS : aperçu 0,2 s, application 13,4 s |
+| Cron Magento réel (`cron:install`, démon `cron`) : une indexation, un export, un import, sans lancement manuel | PASS : chaque tâche traitée au passage suivant (une minute au plus), export identique (sha256) à celui du worker manuel |
 | 10 appels `jobs` pendant 2 lectures directes | PASS (6 erreurs 500 avant correction) |
 | Ancien et nouveau détail sur 20 clés réelles | PASS, 0 écart |
 | `node --test ui/tests/*.mjs` | PASS, 42/42 |
@@ -56,8 +57,8 @@ La Store View réelle testée compte environ 10 000 clés. Les paliers supérieu
 - Stratégie de traduction JS « embedded » de Magento (`dev/js/translate_strategy`, « dictionary » par défaut) : non testée. À la lecture du code, les textes sont écrits dans les fichiers JS au déploiement, donc une surcharge y serait figée.
 - La validation de formulaire de Magento affiche les messages comme du HTML : une balise dans une surcharge JS y est interprétée. Le mini-panier l'affiche en texte.
 - Sélecteur de langue avec le cache de page intégré : si l'accueil est déjà en cache, il reste dans la langue précédente. Reproduit à l'identique avec le code boutique du module neutralisé, mais pas avec le module désactivé.
-- Les tâches ont été lancées par `bin/magento del001:translation:jobs`, pas par le cron Magento, arrêté sur cette instance.
+- Cron Magento : une tâche à la fois, en mode `default`. Les volumes et les autres recettes sont passés par `bin/magento del001:translation:jobs`.
 
 ## Non testé
 
-Magento 2.4.5, 2.4.6, 2.4.7 et 2.4.9 ; déclenchement par le cron Magento ; storefront au-delà de l'accueil et de la connexion (panier rempli, commande) ; CSP en mode bloquant ; sessions en fichiers ou en base ; rollback.
+Magento 2.4.5, 2.4.6, 2.4.7 et 2.4.9 ; storefront au-delà de l'accueil et de la connexion (panier rempli, commande) ; CSP en mode bloquant ; sessions en fichiers ou en base ; rollback.

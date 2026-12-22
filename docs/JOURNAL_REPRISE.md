@@ -15,16 +15,17 @@
 - V0.4.0 installée et testée sur Magento 2.4.8. Défauts corrigés et résultats : `docs/v040/CHANGES.md`, `docs/v040/TEST_REPORT.md`. Tout est commité sur `develop`, rien de poussé.
 - Testés : comparaison, import et export de bout en bout, dictionnaire JS en boutique, mode production et déploiement statique.
 - URL versionnée du dictionnaire JS, gardé en cache par le navigateur. Tests du dépôt, Chromium et recettes services et import/export : PASS.
+- Cron Magento réel : indexation, export et import traités par `del001_tm_jobs` sans lancement manuel, PASS. Recette : `recette_transferts.php taches cron` (sans `cron` : worker manuel).
 - Décision : pas de tâche cron pour réécrire `js-translation.json`, commun à toutes les Store Views d'un même thème et d'une même langue.
 
-**Prochaine étape** : tester le cron Magento réel : `del001_tm_jobs` doit traiter une indexation, un export et un import sans lancement manuel.
+**Prochaine étape** (proposée, à confirmer par Nathan) : tester la boutique avec un panier rempli et une commande, surcharges actives.
 
-**Non testé** : cron réel, sélecteur de langue avec le module désactivé, stratégie JS « embedded », vrai Varnish, panier rempli et commande, Magento 2.4.5 à 2.4.7 et 2.4.9, mise à jour depuis 0.3.4, rollback.
+**Non testé** : sélecteur de langue avec le module désactivé, stratégie JS « embedded », vrai Varnish, panier rempli et commande, Magento 2.4.5 à 2.4.7 et 2.4.9, mise à jour depuis 0.3.4, rollback.
 
 **Reporté** : rapport CSV comparatif ; association des colonnes `locale@store_code` (recompilation de l'UI) ; réutiliser un instantané encore valide si le quota gêne (environ 50 lectures directes par heure).
 
 **Instance de test**
-- Conteneurs `magento_248-*` démarrés, mode `default`, cron arrêté, module à la version de `develop`, aucune surcharge active. Store View `tm_recette_fr` conservée, `nginx.conf` vide reconstruit.
+- Conteneurs `magento_248-*` démarrés, mode `default`, cron arrêté et crontab retirée (`bin/magento cron:install` puis `service cron start` en root pour le relancer ; à l'arrêt, tuer aussi les `queue:consumers:start` restants), module à la version de `develop`, aucune surcharge active. Store View `tm_recette_fr` conservée, `nginx.conf` vide reconstruit.
 - Nginx de `magento_248-app-1` : tout envoi de plus de 16 Ko échoue en 500 si le conteneur est recréé. Refaire `chown app` sur `/var/cache/nginx/client_temp` et `fastcgi_temp`.
 - Sauvegardes d'avant dans `backups/tm040-*` de l'instance, scripts de recette dans `backups/tm040-scripts/` (à copier dans `/tmp/tm040` du conteneur `magento_248-phpfpm-1`).
 
