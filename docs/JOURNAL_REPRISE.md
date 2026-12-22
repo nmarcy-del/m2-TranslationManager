@@ -18,4 +18,5 @@
 - Import et export testés de bout en bout (HTTP, worker, base, page d'accueil, navigateur).
 - Instance de test : le nginx de `magento_248-app-1` ne peut pas écrire ses fichiers temporaires, donc tout envoi de plus de 16 Ko échoue en 500. Corrigé à la main dans le conteneur (`chown app` sur `/var/cache/nginx/client_temp` et `fastcgi_temp`) ; à refaire s'il est recréé.
 - Dictionnaire JS testé en boutique, deux défauts corrigés (surcharges figées dans `js-translation.json`, Store View absente de l'URL du script). Piste si le coût par page gêne : URL versionnée et cache navigateur.
-- À tester : cron Magento réel, `setup:static-content:deploy` en mode production, autres versions de Magento.
+- Mode production et déploiement statique testés, instance remise ensuite en mode `default`. Un `js-translation.json` existant n'est pas remplacé par un redéploiement : consigne de mise à jour dans `CHANGES.md`.
+- À tester : cron Magento réel, sélecteur de langue avec le module désactivé, autres versions de Magento.

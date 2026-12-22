@@ -21,7 +21,16 @@ Corrections issues de la recette sur un vrai Magento 2.4.8 (22/12/2026) :
 
 ## Mise à jour d'un site existant
 
-Un `js-translation.json` généré par une version précédente peut contenir d'anciennes surcharges : relancer `setup:di:compile`, redéployer les fichiers statiques et vider le cache de page.
+Un `js-translation.json` généré par une version précédente peut contenir d'anciennes surcharges. `setup:static-content:deploy` ne remplace pas ce fichier s'il existe déjà : il faut le supprimer d'abord.
+
+```bash
+php bin/magento setup:di:compile
+find pub/static -name js-translation.json -delete
+php bin/magento setup:static-content:deploy <locales>   # avec -f hors mode production
+php bin/magento cache:clean full_page
+```
+
+`deploy:mode:set production` vide lui-même `pub/static` : rien à supprimer dans ce cas.
 
 ## Format des instantanés
 

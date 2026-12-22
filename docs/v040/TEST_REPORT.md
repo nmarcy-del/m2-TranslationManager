@@ -15,6 +15,8 @@ Environnement : Magento Open Source 2.4.8, PHP 8.4, MariaDB 11.4, sessions Redis
 | Assistants Exporter et Importer dans Chromium, téléchargements compris | PASS |
 | Dictionnaire JS en boutique (Chromium, Luma, 2 Store Views) : `$t`, `$.mage.__`, `_.i18n`, mini-panier, validation du formulaire de connexion | PASS, avec les surcharges puis après leur retrait |
 | `js-translation.json` généré à la demande avec des surcharges actives | PASS, aucune n'y figure |
+| `deploy:mode:set production` avec des surcharges actives, puis boutique et administration dans Chromium | PASS, aucune surcharge figée, console sans erreur |
+| `setup:static-content:deploy` (Luma, stratégies `quick`, `standard`, `compact`) | PASS si `js-translation.json` est supprimé avant ; sans la correction, la surcharge y est figée dans les trois cas |
 | 10 000 changements en un import | PASS : aperçu 0,2 s, application 13,4 s |
 | 10 appels `jobs` pendant 2 lectures directes | PASS (6 erreurs 500 avant correction) |
 | Ancien et nouveau détail sur 20 clés réelles | PASS, 0 écart |
@@ -49,10 +51,11 @@ La Store View réelle testée compte environ 10 000 clés. Les paliers supérieu
 - Import limité à 10 000 lignes : un export matriciel de plusieurs Store Views peut dépasser (10 025 clés ici) et doit être découpé.
 - L'en-tête `locale@store_code` d'un matriciel multistore n'est pas associé à une locale : l'écran affiche « Invalid locale column mapping » tant que la colonne n'est pas choisie à la main.
 - Le dictionnaire JS est un script bloquant, jamais mis en cache : une requête PHP de plus par page, 50 à 70 ms côté serveur sur cette instance.
+- Stratégie de traduction JS « embedded » de Magento (`dev/js/translate_strategy`, « dictionary » par défaut) : non testée. À la lecture du code, les textes sont écrits dans les fichiers JS au déploiement, donc une surcharge y serait figée.
 - La validation de formulaire de Magento affiche les messages comme du HTML : une balise dans une surcharge JS y est interprétée. Le mini-panier l'affiche en texte.
 - Sélecteur de langue avec le cache de page intégré : si l'accueil est déjà en cache, il reste dans la langue précédente. Reproduit à l'identique avec le code boutique du module neutralisé, mais pas avec le module désactivé.
 - Les tâches ont été lancées par `bin/magento del001:translation:jobs`, pas par le cron Magento, arrêté sur cette instance.
 
 ## Non testé
 
-Magento 2.4.5, 2.4.6, 2.4.7 et 2.4.9 ; déclenchement par le cron Magento ; storefront au-delà de l'accueil et de la connexion (panier rempli, commande) ; `setup:static-content:deploy` et mode production ; CSP en mode bloquant ; sessions en fichiers ou en base ; rollback.
+Magento 2.4.5, 2.4.6, 2.4.7 et 2.4.9 ; déclenchement par le cron Magento ; storefront au-delà de l'accueil et de la connexion (panier rempli, commande) ; CSP en mode bloquant ; sessions en fichiers ou en base ; rollback.
