@@ -16,5 +16,11 @@ class RuntimeDictionary
         // No cache write here: avoids an in-flight reader repopulating a stale dictionary after invalidation.
         return $data;
     }
+    /** Sorted, so that the same overrides always give the same hash: it is the version in the script URL. */
+    public function json(Scope $scope): string
+    {
+        $data=$this->get($scope); ksort($data,SORT_STRING);
+        return json_encode((object)$data,JSON_THROW_ON_ERROR|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT|JSON_HEX_APOS);
+    }
     public function invalidate(): void { $this->cache->clean([self::TAG]); }
 }

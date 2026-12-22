@@ -17,6 +17,7 @@ Corrections issues de la recette sur un vrai Magento 2.4.8 (22/12/2026) :
 | `Controller/Adminhtml/Download/Index.php` | Télécharger la tâche d'un autre administrateur donnait une erreur 500 | 404, comme pour une tâche inexistante |
 | `Plugin/JsDictionary.php` (ajout), `Plugin/Translate.php`, `etc/di.xml` | Une surcharge active pendant la génération de `js-translation.json` y restait figée : la supprimer ne changeait plus rien en boutique | Ce fichier statique est généré sans les surcharges, servies seulement par le dictionnaire du module |
 | `Block/Dictionary.php` | Sur une page ouverte par un lien `?___store=…`, le script chargeait les surcharges de la Store View par défaut | Le code de la Store View est dans l'URL du script |
+| `Block/Dictionary.php`, `Controller/Dictionary/Index.php`, `Model/RuntimeDictionary.php` | Le dictionnaire JS coûtait une requête PHP bloquante à chaque page | L'URL du script contient l'empreinte des surcharges (`v`) et le navigateur le garde en cache. Une empreinte dépassée reçoit le contenu actuel, sans mise en cache |
 | `qa/regressions_v040.php`, `qa/snapshots_v040.php` (ajouts) | — | Tests autonomes : ACL/menu, détail, stockage, import/export, dictionnaire JS |
 
 ## Mise à jour d'un site existant
@@ -36,4 +37,4 @@ php bin/magento cache:clean full_page
 
 Fichier `workspaces/<jeton>.json` : la ligne `DEL001TM1`, une ligne JSON (`owner`, `expires`, `references`, `direct_scopes`, `sha256` du contenu compressé), puis le JSON en gzip. Les anciens fichiers en JSON simple restent lus et nettoyés. La limite de 64 Mio porte sur le JSON décompressé, pour borner la mémoire ; le quota de 256 Mio compte les octets sur disque. Les règles d'expiration et de rétention de `docs/v033/LIFECYCLE.md` ne changent pas.
 
-Aucun changement de schéma SQL, de constructeur ni de fichier sous `ui/` : le bundle livré reste celui de `BUILD_PROVENANCE.json`.
+Aucun changement de schéma SQL ni de fichier sous `ui/` : le bundle livré reste celui de `BUILD_PROVENANCE.json`.

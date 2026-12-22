@@ -86,4 +86,14 @@ $read = static fn(): array => $plugin->afterGetData($translate, ['Cart' => 'Cart
 $inside = $plugin->withoutOverrides($read);
 try { $plugin->withoutOverrides(static fn() => throw new LogicException()); } catch (LogicException) {}
 $check('no override inside the static dictionary, back afterwards', $inside === ['Cart' => 'Cart'] && $read() === ['Cart' => 'Panier']);
+
+// The dictionary version must depend on the overrides only, not on the row order.
+require_once "$root/Model/Scope.php";
+require "$root/Model/RuntimeDictionary.php";
+$json = static fn(array $rows): string => (new class($rows) extends Del001\TranslationManager\Model\RuntimeDictionary {
+    public function __construct(private array $rows) {}
+    public function get(Del001\TranslationManager\Model\Scope $scope): array { return $this->rows; }
+})->json(new Del001\TranslationManager\Model\Scope(1, 'fr_FR', 3));
+$check('JS dictionary version ignores row order and follows values', $json(['a' => '1', 'b' => '2']) === $json(['b' => '2', 'a' => '1'])
+    && $json(['a' => '1']) !== $json(['a' => '2']) && $json([]) === '{}' && !str_contains($json(['a' => '</script>']), '<'));
 exit($failed ? 1 : 0);

@@ -11,7 +11,7 @@ class Index extends \Magento\Backend\App\Action implements \Magento\Framework\Ap
     {
         $r=$this->rawFactory->create();
         $s=$this->scope->get();
-        $json=json_encode((object)$this->dictionary->get($s),JSON_THROW_ON_ERROR|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT|JSON_HEX_APOS);
+        $json=$this->dictionary->json($s);
         return $r->setHeader('Content-Type','application/javascript; charset=UTF-8',true)
             ->setHeader('Cache-Control','private, no-store, max-age=0',true)->setHeader('X-Content-Type-Options','nosniff',true)
             ->setHeader('X-Translation-Version',hash('sha256',$json),true)

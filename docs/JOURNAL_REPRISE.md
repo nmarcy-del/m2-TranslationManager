@@ -9,14 +9,28 @@
 - `scripts/build_release_v040.py`, `tests/comparison_contract.php` et l'ancien `qa/`, cités par les documents historiques, ne sont pas dans le dépôt.
 - Instance de test : `~/projects/magento-compat/magento-248` (`magento248.test`). Le profil 248 de `magento-test-lab` pointe vers une instance qui n'a plus ni conteneur ni volume.
 
-## État évolutif (22/12/2026)
+## État évolutif (22/12/2026, clôture)
 
-- V0.4.0 installée et testée sur Magento 2.4.8, onze défauts corrigés : voir `docs/v040/CHANGES.md` et `docs/v040/TEST_REPORT.md`.
-- Instance de test modifiée : module installé et activé, `nginx.conf` vide reconstruit depuis le modèle, Store View `tm_recette_fr` conservée. Sauvegardes d'avant dans `backups/tm040-*`.
-- Instantanés compressés : environ 50 lectures directes par heure au lieu de 14. Piste si cela ne suffit pas : réutiliser l'instantané encore valide d'une même vue au lieu d'en créer un à chaque ouverture de l'écran.
-- Reporté : rapport CSV comparatif.
-- Import et export testés de bout en bout (HTTP, worker, base, page d'accueil, navigateur).
-- Instance de test : le nginx de `magento_248-app-1` ne peut pas écrire ses fichiers temporaires, donc tout envoi de plus de 16 Ko échoue en 500. Corrigé à la main dans le conteneur (`chown app` sur `/var/cache/nginx/client_temp` et `fastcgi_temp`) ; à refaire s'il est recréé.
-- Dictionnaire JS testé en boutique, deux défauts corrigés (surcharges figées dans `js-translation.json`, Store View absente de l'URL du script). Piste si le coût par page gêne : URL versionnée et cache navigateur.
-- Mode production et déploiement statique testés, instance remise ensuite en mode `default`. Un `js-translation.json` existant n'est pas remplacé par un redéploiement : consigne de mise à jour dans `CHANGES.md`.
-- À tester : cron Magento réel, sélecteur de langue avec le module désactivé, autres versions de Magento.
+**Fait**
+- V0.4.0 installée et testée sur Magento 2.4.8. Défauts corrigés et résultats : `docs/v040/CHANGES.md`, `docs/v040/TEST_REPORT.md`. Tout est commité sur `develop`, rien de poussé.
+- Testés : comparaison, import et export de bout en bout, dictionnaire JS en boutique, mode production et déploiement statique.
+- URL versionnée du dictionnaire JS, gardé en cache par le navigateur. Tests du dépôt, Chromium et recettes services et import/export : PASS.
+- Décision : pas de tâche cron pour réécrire `js-translation.json`, commun à toutes les Store Views d'un même thème et d'une même langue.
+
+**Prochaine étape** : tester le cron Magento réel : `del001_tm_jobs` doit traiter une indexation, un export et un import sans lancement manuel.
+
+**Non testé** : cron réel, sélecteur de langue avec le module désactivé, stratégie JS « embedded », vrai Varnish, panier rempli et commande, Magento 2.4.5 à 2.4.7 et 2.4.9, mise à jour depuis 0.3.4, rollback.
+
+**Reporté** : rapport CSV comparatif ; association des colonnes `locale@store_code` (recompilation de l'UI) ; réutiliser un instantané encore valide si le quota gêne (environ 50 lectures directes par heure).
+
+**Instance de test**
+- Conteneurs `magento_248-*` démarrés, mode `default`, cron arrêté, module à la version de `develop`, aucune surcharge active. Store View `tm_recette_fr` conservée, `nginx.conf` vide reconstruit.
+- Nginx de `magento_248-app-1` : tout envoi de plus de 16 Ko échoue en 500 si le conteneur est recréé. Refaire `chown app` sur `/var/cache/nginx/client_temp` et `fastcgi_temp`.
+- Sauvegardes d'avant dans `backups/tm040-*` de l'instance, scripts de recette dans `backups/tm040-scripts/` (à copier dans `/tmp/tm040` du conteneur `magento_248-phpfpm-1`).
+
+**Commandes**
+
+```bash
+php qa/regressions_v040.php && php qa/snapshots_v040.php && node --test ui/tests/*.mjs
+sha256sum -c --quiet MANIFEST.sha256
+```
