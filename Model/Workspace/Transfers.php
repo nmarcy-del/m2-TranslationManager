@@ -70,7 +70,7 @@ class Transfers
             foreach (array_chunk($preview['rows'],500) as $batch=>$rows) {
                 $progress($batch*500,$count,'Génération CSV');
                 foreach ($rows as $r) {
-                    if ($preview['safe']) { $r=array_map(static fn($s)=>preg_match('/^[\x00-\x20]*[=+@-]/u',(string)$s)?"'".$s:$s,$r); }
+                    if ($preview['safe']) { $r=array_map(static fn($s)=>CsvCodec::protect((string)$s),$r); }
                     $this->codec->put($h,$r);
                 }
             }
@@ -99,6 +99,7 @@ class Transfers
             $key=(string)($row['cells'][$mapping['key']]??''); $hash=hash('sha256',$key);
             foreach ($mapping['locales'] as $column=>$locale) {
                 $value=(string)($row['cells'][$column]??''); $decision=''; $message=$row['error']??''; $scopeHash=null;
+                if (!$message&&!$this->storage->storable($key.$value)) { $message='Emoji non pris en charge par la connexion MySQL de Magento : retirez-le.'; }
                 foreach ($data['contexts'] as $sh=>$context) { if ($context['scope']['store_id']===$store && $context['scope']['locale']===$locale) { $scopeHash=$sh; break; } }
                 $o=$scopeHash?($overrides[$scopeHash][$hash]??null):null; $current=null;
                 if ($file['columns']===CsvCodec::HEADER && $scopeHash) {
@@ -155,7 +156,7 @@ class Transfers
         $preview=$this->catalog->read((string)$p['preview_token'],$user);
         $h=fopen($path,'xb'); if (!$h) { throw new \RuntimeException('Import applied; report file could not be created. History is authoritative.'); } chmod($path,0600);
         try { $this->codec->put($h,['line','key','locale','previous','proposed','decision','message']);
-            foreach ($preview['lines'] as $r) { $this->codec->put($h,[$r['line'],$r['phrase'],$r['locale'],$r['current']??'',$r['proposed'],$r['decision'],$r['message']]); }
+            foreach ($preview['lines'] as $r) { $this->codec->put($h,array_map(static fn($s)=>CsvCodec::protect((string)$s),[$r['line'],$r['phrase'],$r['locale'],$r['current']??'',$r['proposed'],$r['decision'],$r['message']])); }
         } finally { fclose($h); }
         return ['filename'=>basename($path),'sha256'=>hash_file('sha256',$path),'count'=>count($preview['lines'])];
     }

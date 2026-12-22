@@ -27,6 +27,9 @@ class CsvCodec
         if (!$rows) { throw new \InvalidArgumentException('Empty CSV.'); }
         return $rows;
     }
+    /** Spreadsheet formula guard. Already quoted cells get one more quote, so unprotect() restores the exact text. */
+    public static function protect(string $s): string { return preg_match('/^\'*[\x00-\x20]*[=+@-]/',$s)?"'".$s:$s; }
+    public static function unprotect(string $s): string { return preg_match('/^\'+[\x00-\x20]*[=+@-]/',$s)?substr($s,1):$s; }
     public function put($handle, array $row): void
     {
         if (fputcsv($handle,$row,',','"','',"\n")===false) { throw new \RuntimeException('CSV write failed.'); }

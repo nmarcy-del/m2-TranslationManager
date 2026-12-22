@@ -12,7 +12,10 @@ Corrections issues de la recette sur un vrai Magento 2.4.8 (22/12/2026) :
 | `view/adminhtml/layout/admin_login.xml` (ajout) | Erreur console sur les pages de connexion et de 2FA : le dictionnaire JS y recevait du HTML | Dictionnaire retiré de ces pages |
 | `Model/Workspace/Comparison.php` | Le détail d'une clé reconstruisait toute la comparaison | Calcul limité à la clé : 0,88 s → 0,30 s, résultats identiques |
 | `Model/Workspace/SnapshotLifecycle.php`, `composer.json` | 14 lectures directes en une heure remplissaient le quota de 256 Mio, et chaque écriture redécodait tous les instantanés présents | Instantanés compressés (18,2 → 5,1 Mio), avec un en-tête lisible sans décompresser. `ext-zlib` déclarée |
-| `qa/regressions_v040.php`, `qa/snapshots_v040.php` (ajouts) | — | Tests autonomes : ACL/menu, détail, stockage |
+| `Model/CsvCodec.php`, `Model/Workspace/CsvMatrix.php`, `Model/Workspace/Transfers.php` | Un CSV matriciel « protégé tableur » ré-importé gardait ses apostrophes : `=SOMME()` devenait `'=SOMME()` | L'import d'un matriciel retire l'apostrophe ajoutée, sur les clés et les valeurs. Le rapport d'import est protégé de la même façon |
+| `Model/ResourceModel/Storage.php`, `Model/OverrideWriter.php`, `Model/Workspace/Transfers.php` | Un emoji était enregistré en `?` sans erreur : Magento ouvre sa connexion MySQL avec `SET NAMES utf8` (3 octets) | Refusé avec un message, dès l'aperçu d'import et à l'édition. Accepté si la connexion est en `utf8mb4` |
+| `Controller/Adminhtml/Download/Index.php` | Télécharger la tâche d'un autre administrateur donnait une erreur 500 | 404, comme pour une tâche inexistante |
+| `qa/regressions_v040.php`, `qa/snapshots_v040.php` (ajouts) | — | Tests autonomes : ACL/menu, détail, stockage, import/export |
 
 ## Format des instantanés
 

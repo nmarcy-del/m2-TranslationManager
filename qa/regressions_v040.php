@@ -57,4 +57,20 @@ foreach ($all as $hash => $row) {
     $check("detail equals union row: {$row['phrase']}", $collect->invoke($comparison, $only->invoke($comparison, $sides, $hash)) === [$hash => $row]);
 }
 $check('unknown key gives nothing', $collect->invoke($comparison, $only->invoke($comparison, $sides, $key('nope'))) === []);
+
+// Import/export: the formula guard must be reversible, and only undone on our matrix files.
+foreach (['CsvCodec', 'ResourceModel/Storage', 'Workspace/CsvMatrix'] as $file) { require "$root/Model/$file.php"; }
+$cells = ['=1+1', '-- Select --', "'=x", "''+x", "\t@x", "l'eau", "'cité'", '', 'x=1'];
+$codec = Del001\TranslationManager\Model\CsvCodec::class;
+$check('formula guard is reversible', array_map([$codec, 'unprotect'], array_map([$codec, 'protect'], $cells)) === $cells);
+$check('formulas are guarded', $codec::protect('=1+1') === "'=1+1" && $codec::protect("\t@x") === "'\t@x" && $codec::protect("l'eau") === "l'eau");
+$csv = new Del001\TranslationManager\Model\Workspace\CsvMatrix();
+$check('matrix import removes the guard', $csv->decode("key,fr_FR\n'-- a --,'=b\n")['rows'][0]['cells'] === ['-- a --', '=b']);
+$check('standard import keeps the text', $csv->decode("'-- a --,'=b\n")['rows'][0]['cells'] === ["'-- a --", "'=b"]);
+$storage = (new ReflectionClass(Del001\TranslationManager\Model\ResourceModel\Storage::class))->newInstanceWithoutConstructor();
+$charset = new ReflectionProperty($storage, 'charset');
+$charset->setValue($storage, 'utf8mb3');
+$check('emoji refused on a 3-byte connection', !$storage->storable("a \u{1F600}") && $storage->storable("été \u{4F60}"));
+$charset->setValue($storage, 'utf8mb4');
+$check('emoji accepted with utf8mb4', $storage->storable("a \u{1F600}"));
 exit($failed ? 1 : 0);

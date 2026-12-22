@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace Del001\TranslationManager\Model\Workspace;
+use Del001\TranslationManager\Model\CsvCodec;
 class CsvMatrix
 {
     public function decode(string $bytes): array
@@ -15,12 +16,15 @@ class CsvMatrix
         if (count($best)<2||count($best)>32) { throw new \InvalidArgumentException('Expected 2–32 CSV columns.'); }
         $header=in_array(strtolower(trim((string)$best[0])),['key','phrase'],true) &&
             (in_array($best[1],['translation','value'],true)||preg_match('/^[a-z]{2,3}_[A-Z]/D',(string)$best[1]));
+        // Our matrix export quotes formula-like cells; a locale header is what identifies that format.
+        $matrix=$header&&!in_array($best[1],['translation','value'],true);
         $h=fopen('php://temp','w+'); fwrite($h,$bytes); rewind($h); $rows=[]; $line=0;
         try { while (($r=fgetcsv($h,0,$delimiter,'"',''))!==false) {
             $line++; if ($line===1&&$header) { continue; } if ($r===[null]) { continue; }
             if (count($rows)>=10000) { throw new \InvalidArgumentException('CSV exceeds 10000 rows.'); }
             $error=count($r)!==count($best)?'Nombre de colonnes incorrect':null;
             foreach ($r as $cell) { if (strlen((string)$cell)>65535) { $error='Cellule supérieure à 65535 octets'; } }
+            if ($matrix) { $r=array_map(static fn($s)=>CsvCodec::unprotect((string)$s),$r); }
             $rows[]=['line'=>$line,'cells'=>$r,'error'=>$error];
         } } finally { fclose($h); }
         if (!$rows) { throw new \InvalidArgumentException('Empty CSV.'); }
