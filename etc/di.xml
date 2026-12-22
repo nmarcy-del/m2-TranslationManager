@@ -2,5 +2,6 @@
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
  <preference for="Del001\TranslationManager\Api\TranslationWriterInterface" type="Del001\TranslationManager\Model\OverrideWriter"/>
  <type name="Magento\Framework\Translate"><plugin name="del001_tm_runtime" type="Del001\TranslationManager\Plugin\Translate" sortOrder="10000"/></type>
+ <type name="Magento\Translation\Model\Js\DataProviderInterface"><plugin name="del001_tm_js_dictionary" type="Del001\TranslationManager\Plugin\JsDictionary"/></type>
  <type name="Magento\Framework\Console\CommandList"><arguments><argument name="commands" xsi:type="array"><item name="del001_tm_index" xsi:type="object">Del001\TranslationManager\Console\IndexCommand</item><item name="del001_tm_jobs" xsi:type="object">Del001\TranslationManager\Console\JobsCommand</item></argument></arguments></type>
 </config>

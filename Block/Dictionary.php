@@ -8,6 +8,7 @@ class Dictionary extends \Magento\Framework\View\Element\Template
     {
         $s=$this->scope->get();
         if ($s->area==='adminhtml') { return $this->getUrl('del001_tm/dictionary/index',['_nosid'=>true]); }
-        return $this->getUrl('translationmanager/dictionary/index',['_scope'=>$s->storeId,'_nosid'=>true,'_query'=>['theme'=>$s->themeId,'locale'=>$s->locale]]);
+        // The store goes in the URL: a page opened with ?___store=x sets no cookie for this second request.
+        return $this->getUrl('translationmanager/dictionary/index',['_scope'=>$s->storeId,'_scope_to_url'=>true,'_nosid'=>true,'_query'=>['theme'=>$s->themeId,'locale'=>$s->locale]]);
     }
 }

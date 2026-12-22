@@ -15,7 +15,13 @@ Corrections issues de la recette sur un vrai Magento 2.4.8 (22/12/2026) :
 | `Model/CsvCodec.php`, `Model/Workspace/CsvMatrix.php`, `Model/Workspace/Transfers.php` | Un CSV matriciel « protégé tableur » ré-importé gardait ses apostrophes : `=SOMME()` devenait `'=SOMME()` | L'import d'un matriciel retire l'apostrophe ajoutée, sur les clés et les valeurs. Le rapport d'import est protégé de la même façon |
 | `Model/ResourceModel/Storage.php`, `Model/OverrideWriter.php`, `Model/Workspace/Transfers.php` | Un emoji était enregistré en `?` sans erreur : Magento ouvre sa connexion MySQL avec `SET NAMES utf8` (3 octets) | Refusé avec un message, dès l'aperçu d'import et à l'édition. Accepté si la connexion est en `utf8mb4` |
 | `Controller/Adminhtml/Download/Index.php` | Télécharger la tâche d'un autre administrateur donnait une erreur 500 | 404, comme pour une tâche inexistante |
-| `qa/regressions_v040.php`, `qa/snapshots_v040.php` (ajouts) | — | Tests autonomes : ACL/menu, détail, stockage, import/export |
+| `Plugin/JsDictionary.php` (ajout), `Plugin/Translate.php`, `etc/di.xml` | Une surcharge active pendant la génération de `js-translation.json` y restait figée : la supprimer ne changeait plus rien en boutique | Ce fichier statique est généré sans les surcharges, servies seulement par le dictionnaire du module |
+| `Block/Dictionary.php` | Sur une page ouverte par un lien `?___store=…`, le script chargeait les surcharges de la Store View par défaut | Le code de la Store View est dans l'URL du script |
+| `qa/regressions_v040.php`, `qa/snapshots_v040.php` (ajouts) | — | Tests autonomes : ACL/menu, détail, stockage, import/export, dictionnaire JS |
+
+## Mise à jour d'un site existant
+
+Un `js-translation.json` généré par une version précédente peut contenir d'anciennes surcharges : relancer `setup:di:compile`, redéployer les fichiers statiques et vider le cache de page.
 
 ## Format des instantanés
 

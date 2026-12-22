@@ -6,6 +6,7 @@ use Del001\TranslationManager\Model\RuntimeDictionary;
 class Translate
 {
     private \WeakMap $overrides;
+    private bool $paused=false;
     public function __construct(private CurrentScope $scope, private RuntimeDictionary $dictionary, private \Magento\Framework\App\State $state) { $this->overrides=new \WeakMap(); }
     public function beforeLoadData(\Magento\Framework\Translate $subject, $area=null, $forceReload=false): array
     {
@@ -27,5 +28,10 @@ class Translate
         return $result;
     }
     public function afterGetData(\Magento\Framework\Translate $subject, array $result): array
-    { return array_replace($result, $this->overrides[$subject] ?? []); }
+    { return $this->paused ? $result : array_replace($result, $this->overrides[$subject] ?? []); }
+    public function withoutOverrides(callable $operation): mixed
+    {
+        $before=$this->paused; $this->paused=true;
+        try { return $operation(); } finally { $this->paused=$before; }
+    }
 }

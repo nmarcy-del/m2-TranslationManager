@@ -73,4 +73,17 @@ $charset->setValue($storage, 'utf8mb3');
 $check('emoji refused on a 3-byte connection', !$storage->storable("a \u{1F600}") && $storage->storable("été \u{4F60}"));
 $charset->setValue($storage, 'utf8mb4');
 $check('emoji accepted with utf8mb4', $storage->storable("a \u{1F600}"));
+
+// Static js-translation.json must be generated without overrides.
+eval('namespace Magento\Framework; class Translate {}');
+require "$root/Plugin/Translate.php";
+$plugin = (new ReflectionClass(Del001\TranslationManager\Plugin\Translate::class))->newInstanceWithoutConstructor();
+$translate = new Magento\Framework\Translate();
+$map = new WeakMap();
+$map[$translate] = ['Cart' => 'Panier'];
+(new ReflectionProperty($plugin, 'overrides'))->setValue($plugin, $map);
+$read = static fn(): array => $plugin->afterGetData($translate, ['Cart' => 'Cart']);
+$inside = $plugin->withoutOverrides($read);
+try { $plugin->withoutOverrides(static fn() => throw new LogicException()); } catch (LogicException) {}
+$check('no override inside the static dictionary, back afterwards', $inside === ['Cart' => 'Cart'] && $read() === ['Cart' => 'Panier']);
 exit($failed ? 1 : 0);
