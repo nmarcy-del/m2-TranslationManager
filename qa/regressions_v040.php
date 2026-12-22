@@ -96,4 +96,19 @@ $json = static fn(array $rows): string => (new class($rows) extends Del001\Trans
 })->json(new Del001\TranslationManager\Model\Scope(1, 'fr_FR', 3));
 $check('JS dictionary version ignores row order and follows values', $json(['a' => '1', 'b' => '2']) === $json(['b' => '2', 'a' => '1'])
     && $json(['a' => '1']) !== $json(['a' => '2']) && $json([]) === '{}' && !str_contains($json(['a' => '</script>']), '<'));
+
+// Emails and the checkout REST API must use the storefront overrides, whatever the area of the request.
+eval('namespace Magento\Framework\App; class State { public function __construct(private string $area) {} public function getAreaCode() { return $this->area; } }
+    namespace Magento\Framework\Locale; interface ResolverInterface {} namespace Magento\Framework\View; interface DesignInterface {}
+    namespace Magento\Store\Model; interface StoreManagerInterface {} namespace Magento\Framework\View\Design\Theme; interface ThemeProviderInterface {}');
+require "$root/Model/CurrentScope.php";
+$theme = static fn($id) => new class($id) { public function __construct(private $id) {} public function getId() { return $this->id; } };
+$scopeFor = static fn(string $request, ?string $asked, $configured = '3') => (new Del001\TranslationManager\Model\CurrentScope(new Magento\Framework\App\State($request),
+    new class implements Magento\Framework\Locale\ResolverInterface {},
+    new class($theme(5), $configured) implements Magento\Framework\View\DesignInterface { public function __construct(private $t, private $c) {} public function getDesignTheme() { return $this->t; } public function getConfigurationDesignTheme() { return $this->c; } },
+    new class($theme(2)) implements Magento\Store\Model\StoreManagerInterface { public function __construct(private $s) {} public function getStore() { return $this->s; } },
+    new class($theme(4)) implements Magento\Framework\View\Design\Theme\ThemeProviderInterface { public function __construct(private $t) {} public function getThemeByFullPath($p) { return $p === 'frontend/Magento/luma' ? $this->t : null; } }))->get('fr_FR', $asked);
+$is = static fn($s, int $store, int $theme, string $area): bool => [$s->storeId, $s->themeId, $s->area] === [$store, $theme, $area];
+$check('REST uses the storefront scope and its configured theme', $is($scopeFor('webapi_rest', null), 2, 3, 'frontend') && $is($scopeFor('webapi_rest', null, 'Magento/luma'), 2, 4, 'frontend'));
+$check('an email sent from REST or the admin uses the storefront scope', $is($scopeFor('webapi_rest', 'frontend'), 2, 5, 'frontend') && $is($scopeFor('adminhtml', 'frontend'), 2, 5, 'frontend') && $is($scopeFor('adminhtml', null), 0, 5, 'adminhtml'));
 exit($failed ? 1 : 0);

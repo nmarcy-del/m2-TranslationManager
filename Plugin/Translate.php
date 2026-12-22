@@ -13,12 +13,13 @@ class Translate
         unset($this->overrides[$subject]);
         return [$area,$forceReload];
     }
-    public function afterLoadData(\Magento\Framework\Translate $subject, $result)
+    public function afterLoadData(\Magento\Framework\Translate $subject, $result, $area=null)
     {
         if ($subject instanceof \Del001\TranslationManager\Model\Inventory\AuditTranslator) { return $result; }
-        try { $area=$this->state->getAreaCode(); } catch (\Magento\Framework\Exception\LocalizedException $e) { return $result; }
-        if (!in_array($area,['frontend','adminhtml'],true)) { return $result; }
-        try { $scope=$this->scope->get($subject->getLocale()); } catch (\InvalidArgumentException $e) { return $result; }
+        // Emails load 'frontend' from a REST, admin or cron request: the area asked for wins over the area of the request.
+        try { $area??=$this->state->getAreaCode(); } catch (\Magento\Framework\Exception\LocalizedException $e) { return $result; }
+        if (!in_array($area,['frontend','adminhtml','webapi_rest'],true)) { return $result; }
+        try { $scope=$this->scope->get($subject->getLocale(),$area); } catch (\InvalidArgumentException $e) { return $result; }
         $this->overrides[$subject]=$this->dictionary->get($scope);
         return $result;
     }

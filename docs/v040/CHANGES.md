@@ -18,7 +18,8 @@ Corrections issues de la recette sur un vrai Magento 2.4.8 (22/12/2026) :
 | `Plugin/JsDictionary.php` (ajout), `Plugin/Translate.php`, `etc/di.xml` | Une surcharge active pendant la génération de `js-translation.json` y restait figée : la supprimer ne changeait plus rien en boutique | Ce fichier statique est généré sans les surcharges, servies seulement par le dictionnaire du module |
 | `Block/Dictionary.php` | Sur une page ouverte par un lien `?___store=…`, le script chargeait les surcharges de la Store View par défaut | Le code de la Store View est dans l'URL du script |
 | `Block/Dictionary.php`, `Controller/Dictionary/Index.php`, `Model/RuntimeDictionary.php` | Le dictionnaire JS coûtait une requête PHP bloquante à chaque page | L'URL du script contient l'empreinte des surcharges (`v`) et le navigateur le garde en cache. Une empreinte dépassée reçoit le contenu actuel, sans mise en cache |
-| `qa/regressions_v040.php`, `qa/snapshots_v040.php` (ajouts) | — | Tests autonomes : ACL/menu, détail, stockage, import/export, dictionnaire JS |
+| `Plugin/Translate.php`, `Model/CurrentScope.php` | Les surcharges de la boutique manquaient dans l'API REST du tunnel de commande (titres des totaux) et dans les e-mails de commande | La zone demandée par Magento passe avant celle de la requête, et l'API REST utilise les surcharges et le thème de la Store View |
+| `qa/regressions_v040.php`, `qa/snapshots_v040.php` (ajouts) | — | Tests autonomes : ACL/menu, détail, stockage, import/export, dictionnaire JS, API REST et e-mails |
 
 ## Mise à jour d'un site existant
 

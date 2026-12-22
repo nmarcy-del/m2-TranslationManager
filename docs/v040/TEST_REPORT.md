@@ -20,6 +20,8 @@ Environnement : Magento Open Source 2.4.8, PHP 8.4, MariaDB 11.4, sessions Redis
 | `setup:static-content:deploy` (Luma, stratégies `quick`, `standard`, `compact`) | PASS si `js-translation.json` est supprimé avant ; sans la correction, la surcharge y est figée dans les trois cas |
 | 10 000 changements en un import | PASS : aperçu 0,2 s, application 13,4 s |
 | Cron Magento réel (`cron:install`, démon `cron`) : une indexation, un export, un import, sans lancement manuel | PASS : chaque tâche traitée au passage suivant (une minute au plus), export identique (sha256) à celui du worker manuel |
+| Commande invité en HTTP (Luma, fr_FR, surcharges actives) : page panier, totaux REST, commande, page de succès | PASS après correction ; avant, titres des totaux REST non surchargés |
+| E-mail de commande, envoyé par l'API REST puis renvoyé dans le contexte de l'administration | PASS après correction ; avant, aucune surcharge dans l'e-mail de l'API REST |
 | 10 appels `jobs` pendant 2 lectures directes | PASS (6 erreurs 500 avant correction) |
 | Ancien et nouveau détail sur 20 clés réelles | PASS, 0 écart |
 | `node --test ui/tests/*.mjs` | PASS, 42/42 |
@@ -61,4 +63,4 @@ La Store View réelle testée compte environ 10 000 clés. Les paliers supérieu
 
 ## Non testé
 
-Magento 2.4.5, 2.4.6, 2.4.7 et 2.4.9 ; storefront au-delà de l'accueil et de la connexion (panier rempli, commande) ; CSP en mode bloquant ; sessions en fichiers ou en base ; rollback.
+Magento 2.4.5, 2.4.6, 2.4.7 et 2.4.9 ; rendu du panier rempli et du tunnel de commande dans un navigateur ; client connecté, e-mails asynchrones, API SOAP et GraphQL (sans surcharges) ; CSP en mode bloquant ; sessions en fichiers ou en base ; rollback.

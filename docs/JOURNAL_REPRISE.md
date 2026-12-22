@@ -16,11 +16,12 @@
 - Testés : comparaison, import et export de bout en bout, dictionnaire JS en boutique, mode production et déploiement statique.
 - URL versionnée du dictionnaire JS, gardé en cache par le navigateur. Tests du dépôt, Chromium et recettes services et import/export : PASS.
 - Cron Magento réel : indexation, export et import traités par `del001_tm_jobs` sans lancement manuel, PASS. Recette : `recette_transferts.php taches cron` (sans `cron` : worker manuel).
+- Commande invité en HTTP avec surcharges : les surcharges manquaient en REST et dans les e-mails, corrigé (`Plugin/Translate.php`, `Model/CurrentScope.php`), PASS. Recette : `recette_commande.php`.
 - Décision : pas de tâche cron pour réécrire `js-translation.json`, commun à toutes les Store Views d'un même thème et d'une même langue.
 
-**Prochaine étape** (proposée, à confirmer par Nathan) : tester la boutique avec un panier rempli et une commande, surcharges actives.
+**Prochaine étape** : rejouer panier rempli et commande dans Chrome par le plugin Claude in Chrome (demande de Nathan ; outils absents de la session du 22/12).
 
-**Non testé** : sélecteur de langue avec le module désactivé, stratégie JS « embedded », vrai Varnish, panier rempli et commande, Magento 2.4.5 à 2.4.7 et 2.4.9, mise à jour depuis 0.3.4, rollback.
+**Non testé** : sélecteur de langue avec le module désactivé, stratégie JS « embedded », vrai Varnish, panier rempli et commande dans un navigateur, GraphQL et SOAP (sans surcharges), Magento 2.4.5 à 2.4.7 et 2.4.9, mise à jour depuis 0.3.4, rollback.
 
 **Reporté** : rapport CSV comparatif ; association des colonnes `locale@store_code` (recompilation de l'UI) ; réutiliser un instantané encore valide si le quota gêne (environ 50 lectures directes par heure).
 
