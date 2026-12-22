@@ -14,7 +14,7 @@
 ## État évolutif (22/12/2026)
 
 **Fait**
-- V0.4.0 installée et testée sur Magento 2.4.8. Défauts corrigés et résultats : `docs/v040/CHANGES.md`, `docs/v040/TEST_REPORT.md`. Tout est commité sur `develop`, rien de poussé.
+- V0.4.0 installée et testée sur Magento 2.4.8. Défauts corrigés et résultats : `docs/v040/CHANGES.md`, `docs/v040/TEST_REPORT.md`. Commité sur `develop`. Dépôt GitHub public ; Nathan pousse lui-même avec sa clé (GitHub refuse celle de Bis).
 - Testés : comparaison, import et export de bout en bout, dictionnaire JS en boutique, mode production et déploiement statique.
 - URL versionnée du dictionnaire JS, gardé en cache par le navigateur. Tests du dépôt, Chromium et recettes services et import/export : PASS.
 - Cron Magento réel : indexation, export et import traités par `del001_tm_jobs` sans lancement manuel, PASS. Recette : `recette_transferts.php taches cron` (sans `cron` : worker manuel).
@@ -25,11 +25,21 @@
 - Commande d'un client connecté en HTTP : PASS. Recette : `recette_commande.php client` (sans `client` : invité).
 - E-mails de commande asynchrones, FR et EN dans le même processus : PASS. Recette : `recette_commande.php async`.
 - Interface d'administration refondue avec les classes Magento, compatible avec le module couleur : PASS dans Chromium avec cinq palettes. Installée sur l'instance avec `Del001_Core` et `Del001_AdminUiColorSwap`. Ne pas copier `qa/` dans `app/code` : `setup:di:compile` échoue dessus (`git archive` l'exclut). Détail dans `docs/v040/CHANGES.md`.
+- Suite du lot 1 : bandeau « sources communes, pas les surcharges » dans la vue de toutes les Store Views, bouton d'index masqué dans cette vue, message de retrait corrigé. Bundle installé sur l'instance. Import, export et index périmé testés : PASS.
 - Simplification de l'interface (lot 1) : trois onglets, source automatique, limite de module visible. PASS dans Chromium. Proposés ensuite, non validés : édition de plusieurs Store Views, export sur une page, alerte sur les surcharges dormantes, suppressions.
 - Documentation : `docs/GUIDE_UTILISATEUR.md` et `docs/GUIDE_TECHNIQUE.md`, écrits d'après le code, captures dans `docs/images/`. À tenir à jour avec l'écran. L'exemple d'écriture en PHP n'a pas été exécuté.
 - Décision : pas de tâche cron pour réécrire `js-translation.json`, commun à toutes les Store Views d'un même thème et d'une même langue.
 
-**Prochaine étape** (proposée, à confirmer par Nathan) : une autre version de Magento.
+**Prochaine étape** : finir la recette du lot 1, dans un onglet à soi (ne pas toucher à celui de Nathan) :
+1. Droits partiels, avec le rôle jetable `tm_recette_nav` : `php /tmp/tmdemo/tm_role.php view` (puis `view,import` et `view,export`), recharger l'écran, vérifier onglets et boutons, puis **toujours** `php /tmp/tmdemo/tm_role.php restore`, qui doit répondre « identique : true ».
+2. Revoir à l'écran le message « Surcharge retirée ».
+3. Reporter le résultat dans `TEST_REPORT.md`, régénérer `MANIFEST.sha256`, commiter, donner à Nathan la commande de push.
+
+Ensuite, à confirmer par Nathan : une autre version de Magento.
+
+**État de démo à nettoyer quand Nathan dit avoir fini de jouer** : compte et rôle `tm_recette_nav`, surcharge « Add to Cart » → « Hop, au panier ! », tâches 69 à 72. Se déconnecter d'abord dans l'onglet, puis `php /tmp/tmdemo/ui_data.php end`, `php /tmp/tmdemo/nav_account.php delete`, supprimer `/tmp/tmdemo` et `/tmp/tm_state.php` du conteneur. Vérifier avant que les lignes au-dessus de `ui_base.json` viennent bien de ce compte. Palette `dark` et modules installés : à garder.
+
+**Piège** : la première visite de la boutique génère `js-translation.json` et rend l'index périmé, ce qui est normal.
 
 **Non testé** : interface refondue avec des droits partiels, stratégie JS « embedded », vrai Varnish, client connecté dans un navigateur, e-mails de facture, d'expédition et d'avoir, GraphQL et SOAP (sans surcharges), Magento 2.4.5 à 2.4.7 et 2.4.9, mise à jour et retour arrière en mode production.
 

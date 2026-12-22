@@ -46,7 +46,7 @@ Changer de boutique vide la sélection, les filtres et les aperçus en cours.
 **Options avancées** permet aussi de :
 
 - passer de la **Boutique** à l'**Administration** (les textes de l'interface d'administration) ;
-- voir toutes les Store Views du Website ensemble. Pour modifier un texte dans ce mode, choisir d'abord une Store View de référence ;
+- voir toutes les Store Views du Website ensemble. Cette vue montre seulement les sources communes, **sans les surcharges**, et lit toujours les fichiers ; un bandeau le rappelle. Pour modifier un texte dans ce mode, choisir d'abord une Store View de référence ;
 - limiter la liste et les exports à un module, ou calculer les priorités pour le contrôleur d'un module. Un bandeau le rappelle tant que la limite est active ; **Tout afficher** la retire.
 
 ## Trouver et modifier un texte

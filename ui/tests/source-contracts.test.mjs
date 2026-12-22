@@ -69,6 +69,11 @@ test('une limite à un module reste visible et peut être retirée',()=>{
   assert.match(main,/setIndexModule\(''\);setController\(''\)/);
 });
 
+test('la vue de toutes les Store Views annonce que les surcharges sont absentes',()=>{
+  assert.match(main,/!store&&!reference&&policy==='common'&&area==='frontend'&&<Message/);
+  assert.match(main,/permissions\.index&&!!store&&<button/);
+});
+
 test('l’interface conserve l’état de lecture fourni par le serveur',()=>{
   assert.match(main,/setReadMode\(r\.read_mode\)/);
   assert.match(api,/\['read_mode'\]/);
