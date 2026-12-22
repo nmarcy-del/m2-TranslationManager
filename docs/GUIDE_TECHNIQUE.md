@@ -14,7 +14,7 @@ Installation, exploitation et développement de `Del001_TranslationManager` 0.4.
 
 ## Installer et mettre à jour
 
-Prérequis déclarés dans `composer.json` : PHP 8.1 à 8.5, `ext-zlib`, `magento/framework` ≥ 103.0.6 et < 103.0.10. **Seuls Magento 2.4.8 et PHP 8.4 ont été testés.**
+Prérequis déclarés dans `composer.json` : PHP 8.1 à 8.5, `ext-zlib`, `magento/framework` ≥ 103.0.6 et < 103.0.10. Versions testées : Magento 2.4.6 (PHP 8.2), 2.4.7 (PHP 8.3), 2.4.8 (PHP 8.4) et 2.4.9 (PHP 8.5) ; PHP 8.1 n'a pas été testé.
 
 Copier le module dans `app/code/Del001/TranslationManager`, **sans `qa/`** : `setup:di:compile` échoue sur ce dossier. `git archive` l'exclut déjà. L'interface compilée est fournie, Node n'est pas nécessaire sur le serveur.
 
@@ -172,7 +172,7 @@ Mesures, limites connues et ce qui n'a pas été testé : [v040/TEST_REPORT.md](
 | Surcharge absente partout | Autre Store View, thème ou langue ; module désactivé | Comparer la portée avec le thème et la langue réellement configurés |
 | Surcharge absente dans les textes JS seulement | Script du dictionnaire bloqué ou en erreur | Ouvrir l'URL `translationmanager/dictionary/index` trouvée dans la page. Une politique CSP bloquante n'a pas été testée |
 | Texte JS toujours surchargé après retrait | Ancien `js-translation.json` | Le supprimer, puis redéployer |
-| Emoji refusé | Connexion MySQL en `utf8` sur 3 octets | L'enlever, ou ouvrir la connexion de Magento en `utf8mb4` |
+| Emoji refusé | Connexion MySQL ou tables `del001_tm_*` en `utf8` sur 3 octets (avant Magento 2.4.9, la connexion l'est par défaut) | L'enlever, ou passer la connexion **et** les tables en `utf8mb4` |
 | Écran d'administration vide ou sans style | Fichiers statiques non déployés | `setup:static-content:deploy`, puis vider les caches |
 
 Les erreurs détaillées sont dans les journaux de Magento (`var/log/exception.log` et `var/log/system.log`) ; chercher « Del001 » ou « Translation Manager ».

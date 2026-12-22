@@ -31,13 +31,14 @@
 - Décision : pas de tâche cron pour réécrire `js-translation.json`, commun à toutes les Store Views d'un même thème et d'une même langue.
 - Recette du lot 1 terminée : droits partiels (`view`, `view,import`, `view,export`) à l'écran et côté serveur, message « Surcharge retirée » : PASS. Droits du rôle de démo restaurés. Constat mineur, non corrigé : sans droit d'export, les cases à cocher de la liste restent affichées mais ne servent à rien.
 
-**Prochaine étape** : à confirmer par Nathan, une autre version de Magento, ou la suite proposée de la simplification de l'interface.
+- Démo nettoyée sur la 2.4.8 (compte, rôle, surcharges, tâches et historique de recette).
+- Compatibilité 2.4.6, 2.4.7, 2.4.8 et 2.4.9 : toutes les recettes et Chromium PASS. Tableau dans `docs/v040/TEST_REPORT.md`. Un défaut trouvé et corrigé : le contrôle des emojis ne regardait que la connexion, pas la table (`Model/ResourceModel/Storage.php`).
 
-**État de démo à nettoyer quand Nathan dit avoir fini de jouer** : compte et rôle `tm_recette_nav`, surcharge « Add to Cart » → « Hop, au panier ! », tâches 69 à 72, historique de « Add to Compare » (surcharge de recette posée puis retirée). Se déconnecter d'abord dans l'onglet, puis `php /tmp/tmdemo/ui_data.php end`, `php /tmp/tmdemo/nav_account.php delete`, supprimer `/tmp/tmdemo` et `/tmp/tm_state.php` du conteneur. Vérifier avant que les lignes au-dessus de `ui_base.json` viennent bien de ce compte. Palette `dark` et modules installés : à garder.
+**Prochaine étape** : à choisir par Nathan, par exemple la suite proposée de la simplification de l'interface.
 
 **Piège** : la première visite de la boutique génère `js-translation.json` et rend l'index périmé, ce qui est normal.
 
-**Non testé** : droits `edit`, `index` ou `maintenance` isolés, stratégie JS « embedded », vrai Varnish, client connecté dans un navigateur, e-mails de facture, d'expédition et d'avoir, GraphQL et SOAP (sans surcharges), Magento 2.4.5 à 2.4.7 et 2.4.9, mise à jour et retour arrière en mode production.
+**Non testé** : droits `edit`, `index` ou `maintenance` isolés, stratégie JS « embedded », vrai Varnish, client connecté dans un navigateur, e-mails de facture, d'expédition et d'avoir, GraphQL et SOAP (sans surcharges), Magento 2.4.5, PHP 8.1, mode production ailleurs que sur la 2.4.8, mise à jour et retour arrière en mode production.
 
 **Reporté** : rapport CSV comparatif ; association des colonnes `locale@store_code` (recompilation de l'UI) ; réutiliser un instantané encore valide si le quota gêne (environ 50 lectures directes par heure).
 
@@ -45,6 +46,13 @@
 - Conteneurs `magento_248-*` démarrés, mode `default`, cron arrêté et crontab retirée (`bin/magento cron:install` puis `service cron start` en root pour le relancer ; à l'arrêt, tuer aussi les `queue:consumers:start` restants), module à la version de `develop`, aucune surcharge active. Store View `tm_recette_fr` conservée, `nginx.conf` vide reconstruit.
 - Nginx de `magento_248-app-1` : tout envoi de plus de 16 Ko échoue en 500 si le conteneur est recréé. Refaire `chown app` sur `/var/cache/nginx/client_temp` et `fastcgi_temp`.
 - Sauvegardes d'avant dans `backups/tm040-*` de l'instance, scripts de recette dans `backups/tm040-scripts/` (à copier dans `/tmp/tm040` du conteneur `magento_248-phpfpm-1`).
+
+**Autres instances** (`~/projects/magento-compat/magento-24{6,7,9}`, arrêtées, module retiré, base et `config.php` d'origine)
+- Une seule instance à la fois peut avoir son conteneur `app` démarré : elles partagent les ports 80 et 443.
+- `app/code` appartient à root : faire `chown 1000:1000` avant d'installer le module.
+- `nginx.conf` était vide sur la 2.4.6 et la 2.4.7 (tout répondait 404) : reconstruit depuis `nginx.conf.sample`, avec `fastcgi_pass $fastcgi_backend;`. Laissé en place.
+- La 2FA est désactivée sur la 2.4.9 : `module:enable Magento_TwoFactorAuth` avant les recettes. `db:status` y demande déjà un `setup:upgrade` sans le module.
+- Scripts : remplacer `magento248` par l'hôte voulu dans `recette_*.php` ; Chromium avec `H=magento247.test node nav_ui.cjs` (compte `nav_account.php`) et `nav_shop.cjs set`. La toute première connexion peut échouer (« Invalid Form Key ») : relancer.
 
 **Commandes**
 

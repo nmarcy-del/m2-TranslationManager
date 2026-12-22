@@ -14,7 +14,7 @@ Les assets React compilés sont inclus ; leurs sources sont dans `ui/`. Pour une
 
 ## État
 
-Testé sur Magento Open Source 2.4.8 et PHP 8.4. Les autres versions n'ont pas été testées. Résultats et limites : `docs/v040/TEST_REPORT.md`.
+Testé sur Magento Open Source 2.4.6 (PHP 8.2), 2.4.7 (PHP 8.3), 2.4.8 (PHP 8.4) et 2.4.9 (PHP 8.5). La recette complète a été faite sur la 2.4.8. Résultats et limites : `docs/v040/TEST_REPORT.md`.
 
 ## Tests
 

@@ -99,7 +99,7 @@ class Transfers
             $key=(string)($row['cells'][$mapping['key']]??''); $hash=hash('sha256',$key);
             foreach ($mapping['locales'] as $column=>$locale) {
                 $value=(string)($row['cells'][$column]??''); $decision=''; $message=$row['error']??''; $scopeHash=null;
-                if (!$message&&!$this->storage->storable($key.$value)) { $message='Emoji non pris en charge par la connexion MySQL de Magento : retirez-le.'; }
+                if (!$message&&!$this->storage->storable($key.$value)) { $message='Emoji non pris en charge par la base de données de Magento : retirez-le.'; }
                 foreach ($data['contexts'] as $sh=>$context) { if ($context['scope']['store_id']===$store && $context['scope']['locale']===$locale) { $scopeHash=$sh; break; } }
                 $o=$scopeHash?($overrides[$scopeHash][$hash]??null):null; $current=null;
                 if ($file['columns']===CsvCodec::HEADER && $scopeHash) {

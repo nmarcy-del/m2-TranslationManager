@@ -1,6 +1,6 @@
 # Rapport de tests V0.4.0
 
-Environnement : Magento Open Source 2.4.8, PHP 8.4, MariaDB 11.4, sessions Redis, thème Luma, deux Store Views (en_US, fr_FR), 22/12/2026.
+Environnement, sauf mention contraire : Magento Open Source 2.4.8, PHP 8.4, MariaDB 11.4, sessions Redis, thème Luma, deux Store Views (en_US, fr_FR), 22/12/2026.
 
 | Contrôle | Résultat |
 |---|---|
@@ -36,6 +36,24 @@ Environnement : Magento Open Source 2.4.8, PHP 8.4, MariaDB 11.4, sessions Redis
 | Retrait d'une surcharge à l'écran : message « Surcharge retirée », traduction d'origine de retour dans la liste | PASS |
 | `node --test ui/tests/*.mjs` | PASS, 47/47 |
 | `php qa/regressions_v040.php`, `php qa/snapshots_v040.php` | PASS |
+
+## Versions de Magento (22/12/2026)
+
+Mêmes recettes sur quatre instances Open Source, mode `default`, thème Luma, sessions Redis. Les trois autres instances ont ensuite été remises dans leur état d'avant.
+
+| Contrôle | 2.4.6, PHP 8.2, MariaDB 10.6 | 2.4.7, PHP 8.3, MariaDB 10.6 | 2.4.8, PHP 8.4, MariaDB 11.4 | 2.4.9, PHP 8.5, MariaDB 11.8 |
+|---|---|---|---|---|
+| `setup:upgrade`, `setup:db:status`, `setup:di:compile` | PASS | PASS | PASS | PASS |
+| Services : comparaison, index, préférences | PASS | PASS | PASS | PASS |
+| HTTP admin : 2FA, droits, `form_key`, jetons | PASS | PASS | PASS | PASS |
+| Import et export | PASS | PASS | PASS | PASS |
+| Commandes invité, client et e-mails asynchrones | PASS | PASS | PASS | PASS |
+| Chromium, boutique : dictionnaire JS sur deux Store Views | PASS | PASS | PASS | PASS |
+| Chromium, administration : liste, surcharge posée puis retirée, onglets, comparaison | PASS | PASS | PASS | PASS |
+| Emoji | refusé | refusé | refusé | accepté, relu à l'identique |
+
+- **Emoji** : sur ces instances, connexion et tables sont en `utf8mb4` en 2.4.9 ; en 2.4.8, seules les tables le sont ; en 2.4.6 et 2.4.7, ni l'une ni les autres. Avec la connexion seule en `utf8mb4` (essayé en 2.4.7), l'emoji devenait `?` ; le module vérifie maintenant aussi la table.
+- **E-mails en 2.4.6** : l'émulation de boutique n'y active pas elle-même les traductions, contrairement aux versions suivantes. Les pages, l'API et le cron de Magento s'en chargent. Un script PHP autonome qui envoie un e-mail doit le faire (`Area::PART_TRANSLATE`), sinon il part sans aucune traduction, même native.
 
 ## Temps de la comparaison (CLI, avant optimisation du détail)
 
@@ -73,4 +91,4 @@ La Store View réelle testée compte environ 10 000 clés. Les paliers supérieu
 
 ## Non testé
 
-Interface refondue : Firefox et Safari, lecteur d'écran, rôles « edit », « index » ou « maintenance » isolés. Magento 2.4.5, 2.4.6, 2.4.7 et 2.4.9 ; rendu dans un navigateur pour un client connecté, e-mails de facture, d'expédition et d'avoir, API SOAP et GraphQL (sans surcharges) ; CSP en mode bloquant ; sessions en fichiers ou en base ; mise à jour et retour arrière en mode production.
+Interface refondue : Firefox et Safari, lecteur d'écran, rôles « edit », « index » ou « maintenance » isolés. Magento 2.4.5, Adobe Commerce, PHP 8.1 ; mode production, vrai passage du cron et volumes ailleurs que sur la 2.4.8 ; rendu dans un navigateur pour un client connecté, e-mails de facture, d'expédition et d'avoir, API SOAP et GraphQL (sans surcharges) ; CSP en mode bloquant ; sessions en fichiers ou en base ; mise à jour et retour arrière en mode production.
