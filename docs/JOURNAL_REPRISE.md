@@ -20,11 +20,12 @@
 - Même parcours dans Chromium par le plugin Claude in Chrome : PASS. Données de test : `nav_commande.php set|mail|clean`. L'extension est dans le Chromium de Debian (`/usr/bin/chromium`), qui doit être ouvert ; pas dans les Chrome Flatpak.
 - Aller-retour 0.4.0 → 0.3.4 → 0.4.0 : PASS, procédure corrigée. Scripts dans `backups/tm040-scripts/maj/` ; code 0.3.4 dans `~/projects/backups/tm-v040-preinstall-20261110-073823/`.
 - Sélecteur de langue qui reste sur l'ancienne langue avec le cache de page intégré : même résultat module désactivé, donc hors module.
+- Commande d'un client connecté en HTTP : PASS. Recette : `recette_commande.php client` (sans `client` : invité).
 - Décision : pas de tâche cron pour réécrire `js-translation.json`, commun à toutes les Store Views d'un même thème et d'une même langue.
 
-**Prochaine étape** (proposée, à confirmer par Nathan) : commande d'un client connecté.
+**Prochaine étape** (proposée, à confirmer par Nathan) : e-mails asynchrones, puis une autre version de Magento.
 
-**Non testé** : stratégie JS « embedded », vrai Varnish, commande d'un client connecté, e-mails asynchrones, GraphQL et SOAP (sans surcharges), Magento 2.4.5 à 2.4.7 et 2.4.9, mise à jour et retour arrière en mode production.
+**Non testé** : stratégie JS « embedded », vrai Varnish, client connecté dans un navigateur, e-mails asynchrones, GraphQL et SOAP (sans surcharges), Magento 2.4.5 à 2.4.7 et 2.4.9, mise à jour et retour arrière en mode production.
 
 **Reporté** : rapport CSV comparatif ; association des colonnes `locale@store_code` (recompilation de l'UI) ; réutiliser un instantané encore valide si le quota gêne (environ 50 lectures directes par heure).
 
