@@ -43,6 +43,7 @@ Refonte des écrans, sans changement d'API, de droits ni de schéma :
 - « Limiter à un module » et « Module du contrôleur » étaient rangés dans « Opérations » mais restreignaient aussi la liste et les exports sans le dire. Ils passent dans « Options avancées », avec un bandeau et un bouton « Tout afficher ».
 - Vue de toutes les Store Views : un bandeau dit que les surcharges n'y figurent pas, et le bouton d'index, sans effet dans ce mode, est masqué.
 - Retirer une surcharge affiche « Surcharge retirée » au lieu de « Traduction enregistrée ».
+- Export : choisir « Les résultats filtrés » ou « Ma sélection » avant la fin du chargement des Store Views bloquait l'étape « Colonnes » sur « Chargement des Store Views sources… ». Corrigé (`ui/src/main.tsx`).
 - Sans le droit d'export, la colonne de cases à cocher de la liste, qui ne servait qu'à exporter, est masquée.
 - Présentation plus dense : onglets soulignés, séparateurs fins, valeurs techniques à chasse fixe. Couleurs inchangées.
 

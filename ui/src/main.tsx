@@ -74,9 +74,10 @@ function App(){
  useEffect(()=>{if(!im)return;const c=new AbortController();api<{items:ImportRow[];total:number}>('workspaceImportPage',{request:{preview_token:im.preview_token,page:imPage,q:imQ}},undefined,c.signal).then(r=>{setImRows(r.items);setImTotal(r.total);}).catch(e=>{if(e.name!=='AbortError')setError(e.message);});return()=>c.abort();},[im,imPage,imQ]);
  useEffect(()=>{
   if(tab!=='Exporter'||!meta||meta.website_id!==website||meta.store_id!==store||meta.area!==area||sourceOptions.length)return;
-  const c=new AbortController();const revision=exportRevision.current;
+  const c=new AbortController();
   api<{sources:ExportSource[]}>('workspaceExportSources',{request:{area,website_id:website}},undefined,c.signal).then(r=>{
-   if(c.signal.aborted||revision!==exportRevision.current)return;
+   // Not tied to exportRevision: an export option changed meanwhile would drop the list for good.
+   if(c.signal.aborted)return;
    setSourceOptions(r.sources);const first=r.sources.find(s=>s.website_id===website&&s.store_view_id===store)||r.sources[0];
    if(first)setExColumns(old=>old.length?old:[{website_id:first.website_id,store_view_id:first.store_view_id,locale:first.locale}]);
   }).catch(e=>{if(e.name!=='AbortError')setError('Sources d’export indisponibles : '+e.message);});return()=>c.abort();

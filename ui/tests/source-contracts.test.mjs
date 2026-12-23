@@ -180,6 +180,10 @@ test('export : API sources et rétention multistore sont présentes',()=>{
  assert.match(read('Model/Workspace/SnapshotLifecycle.php'),/catalog_tokens/);
  const picker=read('ui/src/export-sources.tsx');assert.match(picker,/force_confirmed/);assert.match(picker,/store_view_id/);
 });
+test('export : un choix fait pendant le chargement ne perd pas la liste des Store Views',()=>{
+ const load=main.slice(main.indexOf("'workspaceExportSources'"),main.indexOf('async function calculateExport'));
+ assert.match(load,/if\(c\.signal\.aborted\)return;\s*setSourceOptions/);
+});
 test('la liste est relue quand un import se termine',()=>{
  assert.match(main,/lastImport=[^\n]*kind==='import'&&j\.state==='done'/);
  assert.match(main,/sorting,refresh,lastImport\]\)/);
