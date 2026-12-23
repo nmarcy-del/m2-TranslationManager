@@ -29,7 +29,7 @@
 - Simplification de l'interface (lot 1) : trois onglets, source automatique, limite de module visible. PASS dans Chromium. Proposés ensuite, non validés : édition de plusieurs Store Views, export sur une page, alerte sur les surcharges dormantes, suppressions.
 - Documentation : `docs/GUIDE_UTILISATEUR.md` et `docs/GUIDE_TECHNIQUE.md`, écrits d'après le code, captures dans `docs/images/`. À tenir à jour avec l'écran. L'exemple d'écriture en PHP n'a pas été exécuté.
 - Décision : pas de tâche cron pour réécrire `js-translation.json`, commun à toutes les Store Views d'un même thème et d'une même langue.
-- Recette du lot 1 terminée : droits partiels (`view`, `view,import`, `view,export`) à l'écran et côté serveur, message « Surcharge retirée » : PASS. Droits du rôle de démo restaurés. Constat mineur, non corrigé : sans droit d'export, les cases à cocher de la liste restent affichées mais ne servent à rien.
+- Recette du lot 1 terminée : droits partiels (`view`, `view,import`, `view,export`) à l'écran et côté serveur, message « Surcharge retirée » : PASS. Droits du rôle de démo restaurés. Sans droit d'export, les cases à cocher de la liste ne servaient à rien : elles sont maintenant masquées.
 
 - Démo nettoyée sur la 2.4.8 (compte, rôle, surcharges, tâches et historique de recette).
 - Compatibilité 2.4.6, 2.4.7, 2.4.8 et 2.4.9 : toutes les recettes et Chromium PASS. Tableau dans `docs/v040/TEST_REPORT.md`. Un défaut trouvé et corrigé : le contrôle des emojis ne regardait que la connexion, pas la table (`Model/ResourceModel/Storage.php`).

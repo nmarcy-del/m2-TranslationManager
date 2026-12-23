@@ -43,6 +43,7 @@ Refonte des écrans, sans changement d'API, de droits ni de schéma :
 - « Limiter à un module » et « Module du contrôleur » étaient rangés dans « Opérations » mais restreignaient aussi la liste et les exports sans le dire. Ils passent dans « Options avancées », avec un bandeau et un bouton « Tout afficher ».
 - Vue de toutes les Store Views : un bandeau dit que les surcharges n'y figurent pas, et le bouton d'index, sans effet dans ce mode, est masqué.
 - Retirer une surcharge affiche « Surcharge retirée » au lieu de « Traduction enregistrée ».
+- Sans le droit d'export, la colonne de cases à cocher de la liste, qui ne servait qu'à exporter, est masquée.
 - Présentation plus dense : onglets soulignés, séparateurs fins, valeurs techniques à chasse fixe. Couleurs inchangées.
 
 `LOT_B_UI.md` décrit l'ancienne interface.

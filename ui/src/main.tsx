@@ -101,7 +101,7 @@ function App(){
  {id:'sources',header:'Provenance',enableSorting:false,cell:({row})=><small className="tm-mono">{row.original.primary_source||[...new Set(row.original.sources.map(s=>s.module||s.category))].slice(0,3).join(' · ')}</small>},
  {id:'action',header:'Action',enableSorting:false,cell:({row})=><button className="action-tertiary" aria-label={(permissions.edit?'Modifier ':'Voir ')+row.original.phrase} onClick={e=>choose(row.original,e.currentTarget)}>{permissions.edit?'Modifier':'Voir'}</button>}
  ],[rows,selected,dirty,reference,store,locale,token,permissions.edit]);
- const table=useReactTable({data:rows,columns,getRowId:r=>r.key_hash,state:{sorting,columnVisibility:visibility},onSortingChange:setSorting,onColumnVisibilityChange:setVisibility,getCoreRowModel:getCoreRowModel(),manualPagination:true,manualSorting:true,manualFiltering:true});
+ const table=useReactTable({data:rows,columns,getRowId:r=>r.key_hash,state:{sorting,columnVisibility:{...visibility,select:!!permissions.export}},onSortingChange:setSorting,onColumnVisibilityChange:setVisibility,getCoreRowModel:getCoreRowModel(),manualPagination:true,manualSorting:true,manualFiltering:true});
  const filter=(key:string,value:string)=>{setFilters(f=>({...f,[key]:value}));setPage(1);},move=(s:string)=>{if(leave()){setNotice('');setError('');setTab(s);if(s==='Traductions'&&!token&&!reading&&!pending)prepare('auto');}};
  const pendingJob=jobs.find(j=>Number(j.id)===pending),views=boot?.websites.find(w=>w.id===website)?.views||[];
  const clearFilters=()=>{setFilters({});setSearch('');setPage(1);},activeFilters=Object.entries(filters).filter(([,v])=>v),pages=Math.max(1,Math.ceil(total/size));

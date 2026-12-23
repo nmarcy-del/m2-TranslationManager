@@ -33,6 +33,7 @@ Environnement, sauf mention contraire : Magento Open Source 2.4.8, PHP 8.4, Mari
 | 10 appels `jobs` pendant 2 lectures directes | PASS (6 erreurs 500 avant correction) |
 | Ancien et nouveau détail sur 20 clés réelles | PASS, 0 écart |
 | Droits partiels dans Chromium, rôles « view », « view, import » et « view, export » : onglets et boutons limités aux droits du rôle, traduction en lecture seule, et refus 403 du serveur pour les actions non permises (modification, import, export, index, maintenance) | PASS |
+| Cases à cocher de la liste, dans Chromium : présentes avec le droit d'export, absentes sans, menu « Colonnes » inchangé | PASS |
 | Retrait d'une surcharge à l'écran : message « Surcharge retirée », traduction d'origine de retour dans la liste | PASS |
 | `node --test ui/tests/*.mjs` | PASS, 47/47 |
 | `php qa/regressions_v040.php`, `php qa/snapshots_v040.php` | PASS |

@@ -122,6 +122,7 @@ test('couleurs : classes Magento, sinon jeton du module couleur avec repli natif
   // Seule exception : le badge minor, dont le contraste natif est insuffisant.
   const css=(style+read('ui/src/compare.css')).replace('.grid-severity-minor{color:#a82a10}','');
   assert.doesNotMatch(css.replace(/var\(--del001-[a-z-]+,#[0-9a-f]{3,6}\)/g,''),/#[0-9a-f]{3,8}\b|rgba?\(/i);
+  assert.ok(main.includes('select:!!permissions.export'),'no selection column without the export right');
   for(const name of ['action-primary','action-default','admin__control-select','data-grid','tabs-horiz','modal-slide'])assert.ok(main.includes(name),name);
 });
 
