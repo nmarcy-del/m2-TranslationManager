@@ -36,11 +36,13 @@
 - Démo nettoyée sur la 2.4.8 (compte, rôle, surcharges, tâches et historique de recette).
 - Compatibilité 2.4.6, 2.4.7, 2.4.8 et 2.4.9 : toutes les recettes et Chromium PASS. Tableau dans `docs/v040/TEST_REPORT.md`. Un défaut trouvé et corrigé : le contrôle des emojis ne regardait que la connexion, pas la table (`Model/ResourceModel/Storage.php`).
 
-**Prochaine étape** : à confirmer par Nathan. Conseillé : refaire l'aller-retour 0.4.0 → 0.3.4 → 0.4.0 en mode production sur la 2.4.8, avec `setup:di:compile` et `setup:static-content:deploy`, à partir des scripts de `backups/tm040-scripts/maj/`. Ensuite Hyvä, ou avant si des boutiques visées l'utilisent.
+- Aller-retour 0.4.0 → 0.3.4 → 0.4.0 en mode production sur la 2.4.8 : PASS, après correction de la procédure (`docs/v040/UPDATE_ROLLBACK.md`) : vider `generated/code` et `generated/metadata` avant `setup:upgrade`. Aucun changement de code. Scripts `prod.sh` et `fr.sh` dans `backups/tm040-scripts/maj/`. Instance remise comme avant.
+
+**Prochaine étape** : à confirmer par Nathan. Cible : Luma ; Hyvä hors périmètre et non testé. Plus de recette prévue avant publication de la 0.4.0.
 
 **Piège** : la première visite de la boutique génère `js-translation.json` et rend l'index périmé, ce qui est normal.
 
-**Non testé** : droits `edit`, `index` ou `maintenance` isolés, stratégie JS « embedded », client connecté dans un navigateur, GraphQL et SOAP (sans surcharges), Magento 2.4.5, PHP 8.1, mode production ailleurs que sur la 2.4.8, mise à jour et retour arrière en mode production.
+**Non testé** : droits `edit`, `index` ou `maintenance` isolés, stratégie JS « embedded », client connecté dans un navigateur, GraphQL et SOAP (sans surcharges), Magento 2.4.5, PHP 8.1, mode production ailleurs que sur la 2.4.8.
 
 **Reporté** : rapport CSV comparatif ; association des colonnes `locale@store_code` (recompilation de l'UI) ; réutiliser un instantané encore valide si le quota gêne (environ 50 lectures directes par heure).
 

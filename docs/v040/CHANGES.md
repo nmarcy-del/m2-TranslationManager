@@ -52,6 +52,8 @@ Refonte des écrans, sans changement d'API, de droits ni de schéma :
 
 Un `js-translation.json` généré par une version précédente peut contenir d'anciennes surcharges. `setup:static-content:deploy` ne remplace pas ce fichier s'il existe déjà : il faut le supprimer d'abord.
 
+Procédure complète : `UPDATE_ROLLBACK.md`. Vider `generated/code` et `generated/metadata` avant `setup:upgrade`, puis :
+
 ```bash
 php bin/magento setup:di:compile
 find pub/static -name js-translation.json -delete

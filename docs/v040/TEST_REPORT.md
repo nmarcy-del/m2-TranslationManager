@@ -24,6 +24,7 @@ Environnement, sauf mention contraire : Magento Open Source 2.4.8, PHP 8.4, Mari
 | E-mail de commande, envoyé par l'API REST puis renvoyé dans le contexte de l'administration | PASS après correction ; avant, aucune surcharge dans l'e-mail de l'API REST |
 | Même commande dans Chromium : bouton produit, mini-panier, panier, tunnel, champs vides, page de succès, e-mail | PASS, console sans erreur JavaScript ; une balise HTML dans la surcharge du bouton de commande s'affiche en texte |
 | Retour en 0.3.4 puis mise à jour en 0.4.0, avec surcharges, historique, index et rôle limité | PASS, données identiques à chaque étape ; index et surcharge créés en 0.3.4 conservés en 0.4.0 |
+| Même aller-retour en mode production (2.4.8, 23/12/2026), avec `setup:upgrade`, `setup:di:compile` et `setup:static-content:deploy` à chaque bascule | PASS après correction de la procédure : `setup:upgrade` vers la 0.4.0 échouait tant que les classes compilées de la 0.3.4 étaient en place. Refait sans la table des préférences, comme une première mise à jour : table créée, données identiques, fichiers statiques à jour, aucune surcharge figée, boutique et administration PASS |
 | Commande d'un client connecté, en HTTP : compte, panier, API `carts/mine`, succès, historique, détail, e-mails | PASS ; la même commande vue sur l'autre Store View n'a aucune surcharge |
 | E-mails de commande asynchrones : commandes FR et EN envoyées par la tâche cron de Magento, dans un même processus | PASS, surcharges en FR seulement, dans les deux ordres d'envoi ; tâche lancée directement, sans l'ordonnanceur |
 | E-mails de facture, d'expédition et d'avoir (2.4.8, commandes invité FR et EN) : création, commentaires, puis envoi par les tâches cron | PASS, surcharges en FR seulement ; pour les commentaires, seul le sujet surchargé est vérifié |
@@ -94,4 +95,4 @@ La Store View réelle testée compte environ 10 000 clés. Les paliers supérieu
 
 ## Non testé
 
-Interface refondue : Firefox et Safari, lecteur d'écran, rôles « edit », « index » ou « maintenance » isolés. Magento 2.4.5, Adobe Commerce, PHP 8.1 ; mode production, vrai passage du cron et volumes ailleurs que sur la 2.4.8 ; rendu dans un navigateur pour un client connecté, API SOAP et GraphQL (sans surcharges) ; CSP en mode bloquant ; sessions en fichiers ou en base ; mise à jour et retour arrière en mode production.
+Interface refondue : Firefox et Safari, lecteur d'écran, rôles « edit », « index » ou « maintenance » isolés. Magento 2.4.5, Adobe Commerce, PHP 8.1 ; mode production, vrai passage du cron et volumes ailleurs que sur la 2.4.8 ; rendu dans un navigateur pour un client connecté, API SOAP et GraphQL (sans surcharges) ; CSP en mode bloquant ; sessions en fichiers ou en base.

@@ -32,7 +32,7 @@ Contrôles après installation :
 2. Le cron de Magento tourne : une indexation lancée depuis l'écran passe à **Terminé**.
 3. Une surcharge de test apparaît en boutique, puis disparaît une fois retirée.
 
-Mise à jour et retour arrière : [v040/UPDATE_ROLLBACK.md](v040/UPDATE_ROLLBACK.md). Deux points à ne pas manquer : ré-enregistrer les rôles limités, et supprimer les anciens `js-translation.json` avant de redéployer ([v040/CHANGES.md](v040/CHANGES.md#mise-à-jour-dun-site-existant)).
+Mise à jour et retour arrière : [v040/UPDATE_ROLLBACK.md](v040/UPDATE_ROLLBACK.md). Trois points à ne pas manquer : vider `generated/code` et `generated/metadata` avant `setup:upgrade`, ré-enregistrer les rôles limités, et supprimer les anciens `js-translation.json` avant de redéployer ([v040/CHANGES.md](v040/CHANGES.md#mise-à-jour-dun-site-existant)).
 
 La désinstallation n'a pas été testée. Sauvegarder les tables `del001_tm_*` avant de retirer le module.
 
