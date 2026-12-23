@@ -15,7 +15,7 @@
 
 **Fait**
 - 0.4.0 publiée le 23/12/2026 : étiquette `v0.4.0` et `master` sur `1d54f08`. Recettes PASS de la 2.4.6 à la 2.4.9 : `docs/v040/TEST_REPORT.md`. Détail des travaux : `docs/JOURNAL_ARCHIVE.md`.
-- 0.5.0 prête sur `develop`, non publiée, version 0.5.0 dans le code (`4a8c87d`, seule la documentation a changé ensuite), détail dans `docs/v050/CHANGES.md` :
+- 0.5.0 publiée le 23/12/2026 : étiquette `v0.5.0` et `master` sur `2721f07`. Détail dans `docs/v050/CHANGES.md` :
   - `4bda304` : menu et droits communs de `Del001_Core`, dépendance obligatoire, migration des rôles.
   - `1fd05cd` : alerte sur les surcharges dormantes, en lecture seule. Limite : une surcharge écrite en PHP pour un thème d'exception (User-Agent, design planifié) est signalée à tort.
   - `1234ac3` : licence GPL-3.0-only.
@@ -30,7 +30,7 @@
 - `v050/` : recettes de la 0.5.0. `serie.sh prep [2fa] | tests` (0.4.0, mise à jour, rôle migré, alerte), `k.sh` (sauvegarde, production, restauration), `prod.sh retour | maj`, `alerte.*`, `nav.sh <hôte> [froid]`. Y ajouter `module/`, `v040/`, `core/` (`git archive`) et `en|fr/nav.json` (`user`, `pass`, `secret` en base32), puis copier le tout dans `/tmp/tm_rec` du conteneur PHP.
 - Ne pas copier `qa/` dans `app/code` : `setup:di:compile` échoue dessus (`git archive` l'exclut).
 
-**Prochaine étape**, par Nathan : pousser `develop`, avancer `master`, étiquette `v0.5.0` et release GitHub.
+**Prochaine étape** : à choisir par Nathan.
 
 Proposés, non validés : édition de plusieurs Store Views, export sur une page, suppressions. Cible : Luma ; Hyvä hors périmètre et non testé.
 

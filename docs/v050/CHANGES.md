@@ -1,6 +1,6 @@
 # Changes since V0.4.0
 
-Changes prepared for 0.5.0. Test results: [test report](TEST_REPORT.md).
+Published on 23 December 2026. Test results: [test report](TEST_REPORT.md).
 
 ## Shared Del001 menu
 
