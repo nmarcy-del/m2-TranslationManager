@@ -1,6 +1,6 @@
 # Technical guide
 
-Installing, operating and developing `Del001_TranslationManager` 0.4.0. How to use the screen: [USER_GUIDE.md](USER_GUIDE.md).
+Installing, operating and developing `Del001_TranslationManager` 0.5.0. How to use the screen: [USER_GUIDE.md](USER_GUIDE.md).
 
 - [Install and update](#install-and-update)
 - [Permissions](#permissions)
@@ -28,7 +28,7 @@ bin/magento cache:flush
 
 Checks after installation:
 
-1. Del001 > Translation Manager opens and shows "Translation Manager 0.4.0" at the bottom of the page.
+1. Del001 > Translation Manager opens and shows "Translation Manager 0.5.0" at the bottom of the page.
 2. The Magento cron is running: an indexing run started from the screen reaches **Done**.
 3. A test override appears in the store, then disappears once removed.
 
@@ -224,7 +224,7 @@ node --test ui/tests/*.mjs
 cd ui && npm ci && npm run build
 ```
 
-- After a change in `ui/`, compile again and update `docs/v040/BUILD_PROVENANCE.json`: a test compares the fingerprints.
+- After a change in `ui/`, compile again and update `docs/v050/BUILD_PROVENANCE.json`: a test compares the fingerprints.
 - Use the classes of the Magento admin and no hardcoded colour, to stay compatible with `Del001_AdminUiColorSwap`: a test checks it.
 - `MANIFEST.sha256` lists the files of the package. Update it after any change, documentation included, then check:
 

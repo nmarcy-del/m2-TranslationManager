@@ -68,9 +68,9 @@ test('mise en page responsive et preuves de provenance sans HTML brut',()=>{
  assert.match(css,/@media\(max-width:980px\)/);
  assert.doesNotMatch(compare,/dangerouslySetInnerHTML|innerHTML/);
 });
-test('sources alignées en V0.4.0 et provenance historique V0.3.4 conservée',()=>{
- assert.match(main,/data-version="0\.4\.0"/);
- assert.match(api,/'version'=>'0\.4\.0'/);
- assert.match(read('ui/package.json'),/"version": "0\.4\.0"/);
+test('sources alignées en V0.5.0 et provenance historique V0.3.4 conservée',()=>{
+ assert.match(main,/data-version="0\.5\.0"/);
+ assert.match(api,/'version'=>'0\.5\.0'/);
+ assert.match(read('ui/package.json'),/"version": "0\.5\.0"/);
  assert.ok(read('docs/v034/BUILD_PROVENANCE.json').includes('0.3.4'));
 });

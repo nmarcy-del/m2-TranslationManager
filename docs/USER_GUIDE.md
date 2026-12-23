@@ -1,6 +1,6 @@
 # User guide
 
-For anyone who fixes, imports or exports texts from the Magento admin panel. Version 0.4.0. Installation, cron and server troubleshooting: [TECHNICAL_GUIDE.md](TECHNICAL_GUIDE.md).
+For anyone who fixes, imports or exports texts from the Magento admin panel. Version 0.5.0. Installation, cron and server troubleshooting: [TECHNICAL_GUIDE.md](TECHNICAL_GUIDE.md).
 
 - [The basics](#the-basics)
 - [Choose the store](#choose-the-store)

@@ -8,28 +8,27 @@
     "ui/src/common.tsx": "062b628baa7d0c512e3ef097be1c5ed306fd595c2a93104ed9d4df5745b16145",
     "ui/src/compare.css": "39831d0c430f8789f43d81e743e96e4ba8f163bfb93053ec8630eeeea0af8c3a",
     "ui/src/compare.tsx": "695e771d18782dcc47b756171b53981da35e75ed1b8af8cdfe97c0d2f5e9e5b0",
-    "ui/src/dormant.tsx": "5b0394161d5f7b96c9327ab635ed2dc297aae193ca920635894237d916eb170c",
     "ui/src/export-sources.tsx": "ad8e4f45e4243318e8dc49105143f026173c6e96786815ff0063e7b48c31a61d",
     "ui/src/i18n.ts": "7ecbda95af8e3da345b35f93c850e20548752289d377fa3772dbb7c49f4e3559",
-    "ui/src/main.tsx": "0f3074bcec36a2da9a2d2e0493ec43219f43c5fdc62f1bd31d5b0a3da7c64967",
+    "ui/src/main.tsx": "ec2644cd1ec96be94cdeb808b4235beeea06f001f84d0c0d465e1d698c2b9e32",
     "ui/src/maintenance.tsx": "01bc1fdfd6680db43e3f9621763b41df9ad4231279f2f6a56f7619fbcbca9eba",
     "ui/src/style.css": "b85258c370b707a723a69873f21af8a868bfe7fa718056622c9014581e279077",
     "ui/tests/build-contract.test.mjs": "3b936fe92e5b6af4ecd9c5758bd8af7a149a7f07efaacb13eba8a0bffdc985d6",
     "ui/tests/compare-lot-b.test.mjs": "ac8498e18456502cd6d416f1c242204e157fdefe84832c11751f8376f77d84e2",
     "ui/tests/compare-lot-c.test.mjs": "8b8aea89ac44cdff8bbc536d5f7a5ee05fc1e6cb6ae66fa7e8fa828cf206ec30",
     "ui/tests/i18n.test.mjs": "dc53f56414edec723492ddfd765789944e542f4677bf50a0e6e577ea2da1d94e",
-    "ui/tests/source-contracts.test.mjs": "af6080fb717011f96731239e4c3523755c4c8cf49853a35cfec888fde7f06ceb",
+    "ui/tests/source-contracts.test.mjs": "afa2b02d551eaed862c371ef5bead59c1e636f85689c4713048bc4d82788e092",
     "ui/tsconfig.json": "228eee57f55ff60e92fcb486ef349e5061aefc2089d13717003087b424e9356f",
     "ui/vite.config.mjs": "58227327abe8ecc6ac1ccec244f9ee65503e195ef0364b532da965dc621ed4ab"
   },
   "independent_builds": [
     {
       "app.css": "4048a84993cbee21d6ffc38bd35653079c729a2c65620511e818056344b4b5e7",
-      "app.js": "752c10ed5222bd05ccd59f100d66ca590bcf1ebede453a9c8b9ce243b50b4ff8"
+      "app.js": "995b6b7901a504fe629cba1ab75af8da2c6c36077d64c6487b45e09fed4ee132"
     },
     {
       "app.css": "4048a84993cbee21d6ffc38bd35653079c729a2c65620511e818056344b4b5e7",
-      "app.js": "752c10ed5222bd05ccd59f100d66ca590bcf1ebede453a9c8b9ce243b50b4ff8"
+      "app.js": "995b6b7901a504fe629cba1ab75af8da2c6c36077d64c6487b45e09fed4ee132"
     }
   ]
 }

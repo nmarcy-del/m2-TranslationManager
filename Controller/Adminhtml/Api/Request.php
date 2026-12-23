@@ -56,7 +56,7 @@ class Request extends Action implements \Magento\Framework\App\Action\HttpPostAc
             case 'bootstrap':
                 $contexts=$db->fetchAll($db->select()->from($this->storage->table('context'))->order('id ASC'));
                 $permissions=[]; foreach (['view','edit','import','export','index','maintenance'] as $name) { $permissions[$name]=$this->_authorization->isAllowed('Del001_TranslationManager::'.$name); }
-                $result=['contexts'=>$contexts,'websites'=>$this->websiteScope->websitesWithThemes(),'modules'=>$this->modules->getNames(),'permissions'=>$permissions,'version'=>'0.4.0','compare_lot_a'=>true]; break;
+                $result=['contexts'=>$contexts,'websites'=>$this->websiteScope->websitesWithThemes(),'modules'=>$this->modules->getNames(),'permissions'=>$permissions,'version'=>'0.5.0','compare_lot_a'=>true]; break;
             case 'resolveWebsite':
                 $result=$this->websiteScope->describeSelection($this->json($p,'request')); break;
             case 'dormantOverrides':

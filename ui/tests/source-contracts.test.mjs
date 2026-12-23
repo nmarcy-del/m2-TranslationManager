@@ -141,7 +141,7 @@ test('la sélection Store View et la locale sont explicites dans les sources',()
 });
 
 test('les dépendances déclarées concordent avec le lockfile',()=>{
-  assert.equal(manifest.version,'0.4.0');
+  assert.equal(manifest.version,'0.5.0');
   assert.equal(lock.version,manifest.version);
   assert.equal(pinnedVersion(),manifest.version);
   const pinned=lock.packages?.[''];

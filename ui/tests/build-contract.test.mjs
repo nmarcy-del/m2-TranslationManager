@@ -6,7 +6,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const hash=p=>createHash('sha256').update(readFileSync(path.join(root,p))).digest('hex');
-const proof=JSON.parse(readFileSync(path.join(root,'docs/v040/BUILD_PROVENANCE.json'),'utf8'));
+const proof=JSON.parse(readFileSync(path.join(root,'docs/v050/BUILD_PROVENANCE.json'),'utf8'));
 test('chaque source UI livrée correspond à la provenance de compilation',()=>{
  const found=[];function walk(rel){for(const e of readdirSync(path.join(root,rel),{withFileTypes:true})){if(e.name==='node_modules')continue;const p=rel+'/'+e.name;if(e.isDirectory())walk(p);else found.push(p);}}walk('ui');
  assert.deepEqual(found.sort(),Object.keys(proof.source_sha256).sort());

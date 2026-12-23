@@ -1,0 +1,35 @@
+{
+  "version": "0.5.0",
+  "builder": "npm run build (deux fois, Node 24.22.3)",
+  "source_sha256": {
+    "ui/.nvmrc": "d9f318747a126ce2247661af67852b185def7789492eabfad7bba322be087c33",
+    "ui/package-lock.json": "989f0a9de1ba4907c7a217a1148a0e67006c7e43365ad05b9060d972fc780770",
+    "ui/package.json": "a366791851ffa7fb3f17140bcdfdd5b54d660603820d7003c4032c41a0cd9d9d",
+    "ui/src/common.tsx": "062b628baa7d0c512e3ef097be1c5ed306fd595c2a93104ed9d4df5745b16145",
+    "ui/src/compare.css": "39831d0c430f8789f43d81e743e96e4ba8f163bfb93053ec8630eeeea0af8c3a",
+    "ui/src/compare.tsx": "695e771d18782dcc47b756171b53981da35e75ed1b8af8cdfe97c0d2f5e9e5b0",
+    "ui/src/dormant.tsx": "5b0394161d5f7b96c9327ab635ed2dc297aae193ca920635894237d916eb170c",
+    "ui/src/export-sources.tsx": "ad8e4f45e4243318e8dc49105143f026173c6e96786815ff0063e7b48c31a61d",
+    "ui/src/i18n.ts": "7ecbda95af8e3da345b35f93c850e20548752289d377fa3772dbb7c49f4e3559",
+    "ui/src/main.tsx": "35e882d3f7c028ce48c073e71f7a502d9d77d385e7ba9e440c32fed38356e6b4",
+    "ui/src/maintenance.tsx": "01bc1fdfd6680db43e3f9621763b41df9ad4231279f2f6a56f7619fbcbca9eba",
+    "ui/src/style.css": "b85258c370b707a723a69873f21af8a868bfe7fa718056622c9014581e279077",
+    "ui/tests/build-contract.test.mjs": "819960bf5a9f6b2322ca132ea47796070745122719dc9e6dce5184654bf4b322",
+    "ui/tests/compare-lot-b.test.mjs": "af5adbcdd67bb7925b9708ef990f861a3e64db599da6fba190093f077a1c4bbe",
+    "ui/tests/compare-lot-c.test.mjs": "8b8aea89ac44cdff8bbc536d5f7a5ee05fc1e6cb6ae66fa7e8fa828cf206ec30",
+    "ui/tests/i18n.test.mjs": "dc53f56414edec723492ddfd765789944e542f4677bf50a0e6e577ea2da1d94e",
+    "ui/tests/source-contracts.test.mjs": "457d91347bb137ee2d4b1382e6e83e201135c0cd888834b2b8b3e407c0f39769",
+    "ui/tsconfig.json": "228eee57f55ff60e92fcb486ef349e5061aefc2089d13717003087b424e9356f",
+    "ui/vite.config.mjs": "58227327abe8ecc6ac1ccec244f9ee65503e195ef0364b532da965dc621ed4ab"
+  },
+  "independent_builds": [
+    {
+      "app.css": "4048a84993cbee21d6ffc38bd35653079c729a2c65620511e818056344b4b5e7",
+      "app.js": "f7acc507be8106d6aca79d186aebf43a019dfc54ecb0dfa1e86753e44362f3f1"
+    },
+    {
+      "app.css": "4048a84993cbee21d6ffc38bd35653079c729a2c65620511e818056344b4b5e7",
+      "app.js": "f7acc507be8106d6aca79d186aebf43a019dfc54ecb0dfa1e86753e44362f3f1"
+    }
+  ]
+}
