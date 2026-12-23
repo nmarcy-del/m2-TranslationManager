@@ -50,7 +50,9 @@
 
 - Passage à `Del001_Core` (23/12/2026, pour la 0.5.0, numéro de version pas encore changé) : entrée « Del001 > Translation Manager », droits sous « Del001 menu », onglet de configuration fourni par Core, dépendance obligatoire. Un rôle restreint de la 0.4.0 tournait en boucle à la connexion : corrigé par la migration `Setup/Patch/Data/GrantDel001Menu.php`. Recette sur la 2.4.8 en mode `default` : installation, compilation, droits (`recette_http.php`, ancien rôle compris) et Chromium EN et FR PASS. À refaire avant publication sur les autres versions et en production. Détail : `docs/v050/CHANGES.md`.
 
-**Prochaine étape** : alerte sur les surcharges dormantes (Store View qui change de thème ou de langue), à confirmer par Nathan. À la publication de la 0.5.0 : numéro de version (bundle à recompiler), rapport de tests. Cible : Luma ; Hyvä hors périmètre et non testé.
+- Alerte sur les surcharges dormantes (23/12/2026, forme validée par Nathan) : bandeau et liste paginée dans l'onglet Traductions, lecture seule, sans réaffectation ni e-mail (`Model/Workspace/Dormant.php`, `ui/src/dormant.tsx`). Aucun changement de base : la portée est retrouvée en recalculant les empreintes. Services réels et Chromium EN et FR PASS sur la 2.4.8 en mode `default`, données de recette retirées, version laissée installée. Limite : une surcharge écrite en PHP pour un thème d'exception (User-Agent, design planifié) est signalée à tort.
+
+**Prochaine étape** : à choisir par Nathan (restent proposés : édition de plusieurs Store Views, export sur une page, suppressions), ou préparer la publication de la 0.5.0. À la publication de la 0.5.0 : numéro de version (bundle à recompiler), rapport de tests. Cible : Luma ; Hyvä hors périmètre et non testé.
 
 **Piège** : la première visite de la boutique génère `js-translation.json` et rend l'index périmé, ce qui est normal.
 

@@ -11,6 +11,7 @@ const moduleRoot = path.resolve(ui, '..');
 const read = rel => readFileSync(path.join(moduleRoot, rel), 'utf8');
 const main = read('ui/src/main.tsx');
 const maintenance = read('ui/src/maintenance.tsx');
+const dormant = read('ui/src/dormant.tsx');
 const style = read('ui/src/style.css');
 const api = read('Controller/Adminhtml/Api/Request.php');
 const reading = read('Model/Workspace/Reading.php');
@@ -19,7 +20,7 @@ const vite = read('ui/vite.config.mjs');
 const manifest = JSON.parse(read('ui/package.json'));
 const lock = JSON.parse(read('ui/package-lock.json'));
 const pinnedVersion=()=>lock.packages?.['']?.version;
-const opNames = [...new Set([main,maintenance].flatMap(src=>
+const opNames = [...new Set([main,maintenance,dormant].flatMap(src=>
   [...src.matchAll(/\bapi(?:<[\s\S]{0,400}?>)?\(\s*['"]([a-zA-Z]+)['"]/g)].map(m=>m[1])
 ))];
 const apiNames = [...api.matchAll(/\bcase\s+'([^']+)'\s*:/g)].map(m=>m[1]);
@@ -72,6 +73,12 @@ test('une limite à un module reste visible et peut être retirée',()=>{
 test('la vue de toutes les Store Views annonce que les surcharges sont absentes',()=>{
   assert.match(main,/!store&&!reference&&policy==='common'&&area==='frontend'&&<Message/);
   assert.match(main,/permissions\.index&&!!store&&<button/);
+});
+
+test('les surcharges dormantes sont signalées et listées, sans action d’écriture',()=>{
+  assert.match(main,/tab==='translations'&&boot&&<DormantNotice/);
+  assert.ok(opNames.includes('dormantOverrides'));
+  assert.doesNotMatch(read('Model/Workspace/Dormant.php'),/->(?:insert\w*|update|delete)\(/);
 });
 
 test('l’interface conserve l’état de lecture fourni par le serveur',()=>{

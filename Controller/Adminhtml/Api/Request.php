@@ -22,6 +22,7 @@ class Request extends Action implements \Magento\Framework\App\Action\HttpPostAc
         private \Del001\TranslationManager\Model\Workspace\Gate $gate,
         private \Del001\TranslationManager\Model\Workspace\Maintenance $maintenance,
         private \Del001\TranslationManager\Model\Workspace\Comparison $comparison,
+        private \Del001\TranslationManager\Model\Workspace\Dormant $dormant,
         private \Del001\TranslationManager\Model\Workspace\DisplayPreferences $displayPreferences,
         private \Magento\Framework\Module\ModuleListInterface $modules, private \Psr\Log\LoggerInterface $logger)
     { parent::__construct($context); }
@@ -37,7 +38,7 @@ class Request extends Action implements \Magento\Framework\App\Action\HttpPostAc
         // Long reads must not hold the admin session: queued polls would hit Redis max_concurrency and fail with 500.
         $this->_session->writeClose();
         $post=$this->getRequest()->getPostValue();$op=is_array($post)?(string)($post['op']??''):'';
-        if (in_array($op,['jobs','bootstrap','resolveWebsite','cancelJob','displayPreferencesGet','displayPreferencesSave','displayPreferencesReset'],true)) { return $this->process(); }
+        if (in_array($op,['jobs','bootstrap','resolveWebsite','dormantOverrides','cancelJob','displayPreferencesGet','displayPreferencesSave','displayPreferencesReset'],true)) { return $this->process(); }
         // Requests of one admin used to queue on that session lock (30 s by default); they now queue here.
         try { return $this->gate->run(fn()=>$this->process(),30); }
         catch (\DomainException $e) { return $this->resultFactory->create(\Magento\Framework\Controller\ResultFactory::TYPE_JSON)->setHttpResponseCode(409)->setData(['ok'=>false,'error'=>$e->getMessage()]); }
@@ -58,6 +59,8 @@ class Request extends Action implements \Magento\Framework\App\Action\HttpPostAc
                 $result=['contexts'=>$contexts,'websites'=>$this->websiteScope->websitesWithThemes(),'modules'=>$this->modules->getNames(),'permissions'=>$permissions,'version'=>'0.4.0','compare_lot_a'=>true]; break;
             case 'resolveWebsite':
                 $result=$this->websiteScope->describeSelection($this->json($p,'request')); break;
+            case 'dormantOverrides':
+                $result=$this->dormant->page((int)($p['page']??1)); break;
             case 'directRead':
             case 'openIndex':
                 $request=$this->json($p,'request');$request['mode']=$op==='directRead'?'direct':'indexed';

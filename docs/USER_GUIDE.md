@@ -183,6 +183,8 @@ Overrides do not follow a Store View that changes theme or language. To carry th
 2. Change the theme.
 3. Import the file into the same Store View, then check the store.
 
+If overrides were left behind, a banner in the **Translations** tab gives their number, for all the Store Views. **Show the list** displays them with their Store View, language and theme. Nothing is moved automatically: type the texts again, or switch back to the old theme for the time of the export. A line "Deleted Store View, theme or language" can no longer be linked to a store.
+
 ## Follow the tasks
 
 The **Task history** tab shows your last 30 tasks: indexing, imports and exports. Those of other accounts are not listed.

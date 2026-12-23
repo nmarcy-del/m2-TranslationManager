@@ -6,6 +6,7 @@ import {Badge,Field,Message,Pager,kinds,labels,readFrom,type IndexInfo} from './
 import {config,count,host,num,server,t} from './i18n';
 import {MaintenancePanel} from './maintenance';
 import {ComparePanel} from './compare';
+import {DormantNotice} from './dormant';
 import {ExportSourcePicker,type ExportColumn,type ExportSource} from './export-sources';
 type View={id:number;code:string;name:string;group:string;locale:string;theme_chain?:{id:number;code:string}[]};
 type Meta={website:string;website_id:number;store_id:number;area:string;views:View[];locales:string[];active_themes:number;common_parents:number;same_sources_views?:string[];same_sources_warning?:string;warnings:string[]};
@@ -143,6 +144,7 @@ function App(){
    {meta.warnings.map(w=><p className="admin__field-note" key={w}>{server(w)}</p>)}
   </details>}
  </section>}
+ {tab==='translations'&&boot&&<DormantNotice api={api} revision={`${refresh}-${lastImport}`}/>}
  {reading&&<Message kind="progress"><progress aria-label={t('Reading in progress')}/> {t('Reading the translations. The first time can take a few seconds.')} <button className="action-default" onClick={()=>readAbort.current?.abort()}>{t('Stop waiting')}</button></Message>}
  {pending&&<Message kind="progress"><progress aria-label={t('Indexing progress')} value={pendingJob?.result?.progress||0} max={pendingJob?.result?.total||1}/> {server(pendingJob?.result?.message||'')||t('Task #%1 is waiting for the Magento cron',pending)} <button className="action-default" onClick={()=>act(async()=>{await api('cancelJob',{job_id:pending});setRefresh(n=>n+1);})}>{t('Cancel indexing')}</button></Message>}
  {tab==='compare'&&permissions.view&&boot&&<ComparePanel websites={boot.websites} api={api}/>}

@@ -12,6 +12,15 @@ Translation Manager now uses [Del001 Core](https://github.com/nmarcy-del/m2-modu
 - The "Del001" tab of the configuration comes from Core.
 - `Del001_Core` 1.x is required.
 
+## Alert on overrides that no longer apply
+
+An override belongs to one Store View, with its language and its theme. When the Store View changed theme or language, its overrides stopped applying without any message.
+
+- A banner in the **Translations** tab gives the number of these overrides, for all the Store Views, and opens their list (Store View, language, theme, original text, translation).
+- Read only: nothing is moved or deleted, and no email is sent.
+- No change to the database (`Model/Workspace/Dormant.php`).
+- Checked on Magento 2.4.8 in `default` mode: old theme, other language, deleted Store View, Admin panel, 25 rows per page, screen in English and French in Chromium.
+
 ## Updating from 0.4.0
 
 1. Back up the database and the module code, and enable maintenance mode.

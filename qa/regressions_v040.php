@@ -119,4 +119,13 @@ $scopeFor = static fn(string $request, ?string $asked, $configured = '3') => (ne
 $is = static fn($s, int $store, int $theme, string $area): bool => [$s->storeId, $s->themeId, $s->area] === [$store, $theme, $area];
 $check('REST uses the storefront scope and its configured theme', $is($scopeFor('webapi_rest', null), 2, 3, 'frontend') && $is($scopeFor('webapi_rest', null, 'Magento/luma'), 2, 4, 'frontend'));
 $check('an email sent from REST or the admin uses the storefront scope', $is($scopeFor('webapi_rest', 'frontend'), 2, 5, 'frontend') && $is($scopeFor('adminhtml', 'frontend'), 2, 5, 'frontend') && $is($scopeFor('adminhtml', null), 0, 5, 'adminhtml'));
+// Dormant overrides: only the scope hash is stored, so the scope is found again from the existing Store Views, locales and themes.
+require "$root/Model/Workspace/Dormant.php";
+$dormant = Del001\TranslationManager\Model\Workspace\Dormant::class;
+$scopeOf = static fn(...$a) => new Del001\TranslationManager\Model\Scope(...$a);
+$old = $scopeOf(2, 'fr_FR', 4); $admin = $scopeOf(0, 'en_US', 9, 'adminhtml');
+$found = $dormant::identify([$old->hash(), $admin->hash(), 'gone'], [1, 2], ['invalid', 'en_US', 'fr_FR'], ['frontend' => [3, 4], 'adminhtml' => [9]]);
+$check('dormant scopes are identified, a deleted one stays unknown', $found === [$old->hash() => $old->toArray(), $admin->hash() => $admin->toArray(), 'gone' => null]);
+$check('old theme and deleted scope are dormant, unresolved website is not judged', $dormant::isDormant($old->toArray(), [], 9) && $dormant::isDormant(null, [], 9) && !$dormant::isDormant($old->toArray(), [2 => 0], 9));
+$check('an admin override sleeps only with another admin theme', !$dormant::isDormant($admin->toArray(), [], 9) && $dormant::isDormant($admin->toArray(), [], 8) && !$dormant::isDormant($admin->toArray(), [], 0));
 exit($failed ? 1 : 0);

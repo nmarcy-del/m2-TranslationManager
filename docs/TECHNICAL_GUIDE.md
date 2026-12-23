@@ -97,9 +97,11 @@ On a real page, Magento applies the CSV of the module that serves the page last 
 
 The key is the combination of Store View, language, theme and area, plus the exact original text. As a result:
 
-- changing the theme or language of a Store View puts its overrides to sleep, without deleting them;
+- changing the theme or language of a Store View puts its overrides to sleep, without deleting them; the screen reports them (`Model/Workspace/Dormant.php`);
 - a theme applied as an exception (User-Agent, scheduled design) has its own overrides, which the screen does not offer: it only knows the configured theme;
 - an override in the Admin panel area is stored on Store View 0 and on the default language of the configuration, not on the language chosen by the administrator.
+
+Only the hash of this combination is stored. To report the overrides that no longer apply, `Dormant` computes the hashes of the existing Store Views, languages and themes and compares them; a hash found nowhere means that one of them was deleted. Overrides written in PHP for a theme applied as an exception are reported too, although they do apply. Those of the Admin panel are reported only if the admin theme changed. A Website whose theme cannot be resolved is not checked.
 
 ### Server side
 
