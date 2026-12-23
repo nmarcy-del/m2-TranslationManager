@@ -69,11 +69,11 @@ class Jobs
                         if ($state==='cancelling'||$state==='cancelled') { throw new \RuntimeException('Operation cancelled at a safe boundary.'); }
                         $db->update($table,['result'=>json_encode(['progress'=>$done,'total'=>$total,'message'=>$message])],['id = ?'=>$row['id']]);
                     };
-                    $progress(0,1,'Démarrage');
+                    $progress(0,1,'Starting');
                     if (($p['v03']??false) && in_array($row['kind'],['index','discover'],true)) { $result=$this->catalog->prepare($p,(int)$row['user_id'],$progress);if ($row['kind']==='index') { $this->reading->stamp($result,(int)$row['user_id']); } }
                     elseif (($p['v03']??false) && $row['kind']==='export') { $result=$this->transfers->export($p,(int)$row['user_id'],$this->directory().'/'.bin2hex(random_bytes(16)).'.csv',$progress); }
                     elseif (($p['v03']??false) && $row['kind']==='import') {
-                        $progress(0,1,'Application atomique : non annulable pendant la transaction');
+                        $progress(0,1,'Applying everything at once: cannot be cancelled during the transaction');
                         $result=$this->transfers->applyImport($p,(int)$row['user_id']);
                         $result+=$this->transfers->report($p,(int)$row['user_id'],$this->directory().'/'.bin2hex(random_bytes(16)).'.csv');
                     }

@@ -7,7 +7,7 @@ class CapacityException extends \DomainException
     public function __construct(public readonly string $reason='quota')
     {
         parent::__construct($reason==='snapshot_size'
-            ? 'Instantané supérieur à 64 Mio. Réduisez le périmètre ou le nombre de locales.'
-            : 'Stockage temporaire plein après nettoyage des éléments expirés. Des instantanés valides ou utilisés sont conservés. Réessayez après leur expiration ou consultez la maintenance.');
+            ? 'Snapshot larger than 64 MiB. Narrow the scope or reduce the number of locales.'
+            : 'Temporary storage still full after removing expired items. Snapshots that are valid or in use are kept. Try again once they expire, or open Maintenance.');
     }
 }

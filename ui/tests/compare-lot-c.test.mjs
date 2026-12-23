@@ -42,15 +42,15 @@ test('CAS persistence rejects conflicts rather than silently overwriting',()=>{
 test('UI fetches and saves manually, supports reset and conflict reload',()=>{
  assert.match(ui,/api<PreferencesResponse>\('displayPreferencesGet'\)/);
  assert.match(ui,/api<PreferencesResponse>\(reset\?'displayPreferencesReset':'displayPreferencesSave'/);
- assert.match(ui,/Enregistrer mon affichage/);
- assert.match(ui,/Réinitialiser mes préférences enregistrées/);
- assert.match(ui,/Recharger les préférences/);
+ assert.match(ui,/Save my display/);
+ assert.match(ui,/Reset my saved preferences/);
+ assert.match(ui,/Reload preferences/);
  assert.match(ui,/preferencesConflict/);
  assert.doesNotMatch(ui,/localStorage|sessionStorage/);
 });
 test('essential A B values always visible even when optional columns are hidden',()=>{
- assert.match(ui,/<th>Valeur A/);
- assert.match(ui,/<th>Valeur B/);
+ assert.match(ui,/<th>\{t\('Value A/);
+ assert.match(ui,/<th>\{t\('Value B/);
  assert.match(ui,/displayColumns.differences&&<th>/);
  assert.match(ui,/displayColumns.explanation&&<th>/);
  assert.match(ui,/colSpan=\{3\+Number\(displayColumns.differences\)\+Number\(displayColumns.explanation\)\}/);

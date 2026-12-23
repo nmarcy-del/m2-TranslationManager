@@ -13,7 +13,7 @@ class OpenManager extends Field
         return sprintf(
             '<a class="action-default" href="%s">%s</a>',
             $this->escapeUrl($this->getUrl('del001_tm/manager/index')),
-            $this->escapeHtml((string)__('Ouvrir Translation Manager'))
+            $this->escapeHtml((string)__('Open Translation Manager'))
         );
     }
 }

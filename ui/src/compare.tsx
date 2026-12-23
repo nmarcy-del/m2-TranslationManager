@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Field,Message,Pager,count,kinds,labels,readFrom,type IndexInfo} from './common';
+import {Field,Message,Pager,kinds,labels,readFrom,type IndexInfo} from './common';
+import {count,num,server,t} from './i18n';
 import './compare.css';
 
 type View = {id:number; code:string; name:string; group:string; locale:string; theme_chain?:{id:number;code:string}[]};
@@ -22,7 +23,7 @@ type Density = 'comfortable'|'compact';
 type DisplayPreferences = {density:Density;page_size:number;sort:string;direction:'ASC'|'DESC';axes:Axis[];columns:{differences:boolean;explanation:boolean}};
 type PreferencesResponse = {schema_version:number;revision:number;preferences:DisplayPreferences;reset_required?:boolean};
 
-const axisLabels:Record<Axis,string>={value:'Valeur',definition:'Définition',presence:'Présence',provenance:'Provenance'};
+const axisLabels:Record<Axis,string>={value:t('Value'),definition:t('Definition'),presence:t('Presence'),provenance:t('Provenance')};
 const axes:Axis[]=['value','definition','presence','provenance'];
 // Keep dynamic A/B field selection as literal keys accepted by CompareFilters.
 const sideFilterKeys = {
@@ -45,37 +46,37 @@ function sideView(websites:Website[], side:SideSelection) {
  return {website,view:website?.views.find(v=>v.id===side.store_id)};
 }
 function shownValue(value:string|null, present:boolean):React.ReactNode {
- if(!present)return <em>Texte absent de cette Store View</em>;
- if(value===null)return <em>Sans traduction : texte original affiché</em>;
- if(value==='')return <em>Vide (volontaire)</em>;
+ if(!present)return <em>{t('Text absent from this Store View')}</em>;
+ if(value===null)return <em>{t('No translation: original text shown')}</em>;
+ if(value==='')return <em>{t('Empty (intentional)')}</em>;
  return value;
 }
 function classifyError(message:string):Phase {
- if(/index.*(absent|indisponible|obsolete|unavailable)|no.*index/i.test(message))return 'index-unavailable';
+ if(/index.*(absent|obsolete|unavailable)|no.*index/i.test(message))return 'index-unavailable';
  if(/quota|temporary storage|snapshot.*(size|limit)|capacity|256 MiB|64 MiB/i.test(message))return 'capacity-reached';
  if(/permission|unauthori[sz]ed|access denied|ACL|forbidden/i.test(message))return 'permission-denied';
- return /périmée|expired|context changed|stale|invalid comparison|invalid token|not found|generation/i.test(message)?'stale':'failed';
+ return /expired|context changed|stale|invalid comparison|invalid token|not found|generation/i.test(message)?'stale':'failed';
 }
 function SidePicker({label,websites,selection,onChange,disabled,info}:{label:'A'|'B';websites:Website[];selection:SideSelection;onChange:(v:SideSelection)=>void;disabled:boolean;info:SideInfo|null}) {
  const {website,view}=sideView(websites,selection);
  return <fieldset className="tm-box tm-compare-side" disabled={disabled}>
-  <legend className="admin__field-label">Store View {label}</legend>
+  <legend className="admin__field-label">{t('Store View')} {label}</legend>
   <div className="tm-compare-fields">
-   <Field label="Website"><select className="admin__control-select" aria-label={'Website '+label} value={selection.website_id} onChange={e=>onChange(changedWebsite(websites,Number(e.target.value),selection))}>{websites.map(w=><option key={w.id} value={w.id}>{w.name}</option>)}</select></Field>
-   <Field label="Store View"><select className="admin__control-select" aria-label={'Store View '+label} value={selection.store_id} onChange={e=>onChange({...selection,store_id:Number(e.target.value)})}>{website?.views.map(v=><option key={v.id} value={v.id}>{v.name} · {v.locale}</option>)}</select></Field>
+   <Field label={t('Website')}><select className="admin__control-select" aria-label={'Website '+label} value={selection.website_id} onChange={e=>onChange(changedWebsite(websites,Number(e.target.value),selection))}>{websites.map(w=><option key={w.id} value={w.id}>{w.name}</option>)}</select></Field>
+   <Field label={t('Store View')}><select className="admin__control-select" aria-label={'Store View '+label} value={selection.store_id} onChange={e=>onChange({...selection,store_id:Number(e.target.value)})}>{website?.views.map(v=><option key={v.id} value={v.id}>{v.name} · {v.locale}</option>)}</select></Field>
   </div>
-  <p className="admin__field-note">Langue : {view?.locale||'—'} · Thème : {view?.theme_chain?.map(t=>t.code).join(' → ')||'indisponible'}{info&&` · lu ${info.read_mode==='indexed'?'depuis l’index':'depuis les fichiers'}`}</p>
+  <p className="admin__field-note">{t('Language: %1 · Theme: %2',view?.locale||'—',view?.theme_chain?.map(c=>c.code).join(' → ')||t('unavailable'))}{info&&' · '+(info.read_mode==='indexed'?t('read from the index'):t('read from the files'))}</p>
  </fieldset>;
 }
 function ExplainSide({label,value}:{label:'A'|'B';value:DetailSide}) {
- return <section className="tm-box tm-compare-evidence" aria-label={'Preuves '+label}>
-  <h3>Store View {label}</h3>
-  <p><strong>Texte affiché :</strong> {shownValue(value.effective_value,value.inventory_present)}</p>
-  <p><strong>État :</strong> {labels[value.status]||value.status} · <strong>Surcharge :</strong> {value.override_active?`active (révision ${value.override_revision??'—'})`:'aucune'}</p>
-  <p><strong>Sans surcharge, PHP :</strong> {value.native_php??'—'}<br/><strong>JavaScript :</strong> {value.native_js??'—'}{!value.js_available&&' (fichier non déployé)'}</p>
-  <p><strong>Source principale :</strong> {value.primary_source||'—'}</p>
-  <p className="admin__field-note">{value.source_explanation||value.provenance_note}</p>
-  {value.sources.length?<details className="tm-details"><summary>Toutes les sources ({value.sources.length})</summary><ol>{value.sources.map((s,i)=><li key={i}><strong>{s.module||s.category||'Source'}</strong> · {s.stage||'étape inconnue'}{s.order!=null&&<> · ordre {s.order}</>}{s.effective===true&&<> · retenue</>}{s.path&&<code>{s.path}{s.line!=null&&':'+s.line}</code>}<div>{s.value==null?'—':s.value===''?<em>Vide</em>:s.value}</div></li>)}</ol></details>:<p>Aucune source détaillée pour cette Store View.</p>}
+ return <section className="tm-box tm-compare-evidence" aria-label={t('Evidence %1',label)}>
+  <h3>{t('Store View')} {label}</h3>
+  <p><strong>{t('Displayed text:')}</strong> {shownValue(value.effective_value,value.inventory_present)}</p>
+  <p><strong>{t('Status:')}</strong> {labels[value.status]||value.status} · <strong>{t('Override:')}</strong> {value.override_active?t('active (revision %1)',value.override_revision??'—'):t('none')}</p>
+  <p><strong>{t('Without override, PHP:')}</strong> {value.native_php??'—'}<br/><strong>{t('JavaScript:')}</strong> {value.native_js??'—'}{!value.js_available&&' '+t('(file not deployed)')}</p>
+  <p><strong>{t('Main source:')}</strong> {server(value.primary_source||'—')}</p>
+  <p className="admin__field-note">{server(value.source_explanation||value.provenance_note||'')}</p>
+  {value.sources.length?<details className="tm-details"><summary>{t('All sources (%1)',value.sources.length)}</summary><ol>{value.sources.map((s,i)=><li key={i}><strong>{s.module||s.category||t('Source')}</strong> · {s.stage||t('unknown stage')}{s.order!=null&&<> · {t('order %1',s.order)}</>}{s.effective===true&&<> · {t('applied')}</>}{s.path&&<code>{s.path}{s.line!=null&&':'+s.line}</code>}<div>{s.value==null?'—':s.value===''?<em>{t('Empty')}</em>:s.value}</div></li>)}</ol></details>:<p>{t('No detailed source for this Store View.')}</p>}
  </section>;
 }
 
@@ -100,7 +101,7 @@ export function ComparePanel({websites,api}:{websites:Website[];api:Api}) {
  const [detail,setDetail]=useState<CompareDetail|null>(null),[detailBusy,setDetailBusy]=useState(false);
  const sequence=useRef(0),prepareAbort=useRef<AbortController|null>(null),detailAbort=useRef<AbortController|null>(null),detailOrigin=useRef<HTMLButtonElement|null>(null),dialogRef=useRef<HTMLDivElement|null>(null);
  const applyPreferences=(record:PreferencesResponse)=>{
-  if(record.schema_version!==1)throw new Error('Version des préférences non prise en charge.');
+  if(record.schema_version!==1)throw new Error(t('Unsupported preferences version.'));
   const p=record.preferences;
   setDensity(p.density);setSize(p.page_size);setSort(p.sort);setDirection(p.direction);
   setFilters({...freshFilters(),axes:p.axes});setSearch('');setDisplayColumns(p.columns);setPage(1);
@@ -109,14 +110,14 @@ export function ComparePanel({websites,api}:{websites:Website[];api:Api}) {
  };
  const readPreferences=async()=>{
   setPreferencesBusy(true);
-  try{const data=await api<PreferencesResponse>('displayPreferencesGet');applyPreferences(data);setPreferencesNotice(data.reset_required?'Préférences incompatibles : réinitialisez-les pour pouvoir les enregistrer.':'Préférences actualisées.');}
-  catch(e){setPreferencesNotice('Lecture des préférences impossible : '+(e as Error).message);}
+  try{const data=await api<PreferencesResponse>('displayPreferencesGet');applyPreferences(data);setPreferencesNotice(data.reset_required?t('Incompatible preferences: reset them before saving.'):t('Preferences reloaded.'));}
+  catch(e){setPreferencesNotice(t('Cannot read the preferences: %1',server((e as Error).message)));}
   finally{setPreferencesBusy(false);}
  };
  useEffect(()=>{
   let active=true;
-  api<PreferencesResponse>('displayPreferencesGet').then(r=>{if(active){applyPreferences(r);setPreferencesNotice(r.reset_required?'Préférences incompatibles : réinitialisez-les pour pouvoir les enregistrer.':'');}})
-   .catch(e=>{if(active)setPreferencesNotice('Préférences non chargées : '+(e as Error).message);})
+  api<PreferencesResponse>('displayPreferencesGet').then(r=>{if(active){applyPreferences(r);setPreferencesNotice(r.reset_required?t('Incompatible preferences: reset them before saving.'):'');}})
+   .catch(e=>{if(active)setPreferencesNotice(t('Preferences not loaded: %1',server((e as Error).message)));})
    .finally(()=>{if(active)setPreferencesReady(true);});
   return()=>{active=false;};
  },[]);
@@ -127,8 +128,8 @@ export function ComparePanel({websites,api}:{websites:Website[];api:Api}) {
   try{
    const result=await api<PreferencesResponse>(reset?'displayPreferencesReset':'displayPreferencesSave',
     {request:reset?{schema_version:1,revision:preferencesRevision}:{schema_version:1,revision:preferencesRevision,preferences:currentPreferences()}});
-   applyPreferences(result);setPreferencesNotice(reset?'Préférences réinitialisées.':'Préférences enregistrées pour cet administrateur.');
-  }catch(e){const message=(e as Error).message;setPreferencesConflict(/another tab|revision|conflit|changed/i.test(message));setPreferencesNotice('Enregistrement impossible : '+message);}
+   applyPreferences(result);setPreferencesNotice(reset?t('Preferences reset.'):t('Preferences saved for this administrator.'));
+  }catch(e){const message=(e as Error).message;setPreferencesConflict(/another tab|revision|changed/i.test(message));setPreferencesNotice(t('Cannot save: %1',server(message)));}
   finally{setPreferencesBusy(false);}
  }
 
@@ -182,28 +183,28 @@ export function ComparePanel({websites,api}:{websites:Website[];api:Api}) {
  };window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);},[detail]);
  const av=sideView(websites,a).view,bv=sideView(websites,b).view;
  const pages=Math.max(1,Math.ceil((pageData?.total||0)/size));
- return <section className={"tm-panel tm-compare tm-density-"+density} aria-label="Comparateur de Store Views">
-  <h2>Comparer deux Store Views</h2><p className="admin__field-note">Lecture seule : aucune traduction n’est modifiée ici.</p>
+ return <section className={"tm-panel tm-compare tm-density-"+density} aria-label={t('Store View comparison')}>
+  <h2>{t('Compare two Store Views')}</h2><p className="admin__field-note">{t('Read only: no translation is changed here.')}</p>
   <div className="tm-compare-pair"><SidePicker label="A" websites={websites} selection={a} onChange={v=>change('a',v)} disabled={phase==='preparing'} info={prepared?.a||null}/><SidePicker label="B" websites={websites} selection={b} onChange={v=>change('b',v)} disabled={phase==='preparing'} info={prepared?.b||null}/></div>
-  {a.store_id===b.store_id&&a.website_id===b.website_id&&<Message kind="notice">Vous comparez la même Store View avec elle-même.</Message>}
-  {!prepared&&av&&bv&&av.locale!==bv.locale&&<Message kind="notice">Langues différentes ({av.locale} et {bv.locale}) : il est normal que les textes diffèrent.</Message>}
-  <div className="tm-actions"><button className="action-primary" disabled={!a.store_id||!b.store_id||phase==='preparing'} onClick={prepare}>Comparer</button><button className="action-default" disabled={phase==='preparing'} onClick={()=>{const oldA=a;change('a',b);setB(oldA);}}>Inverser A et B</button>{phase==='preparing'&&<><progress aria-label="Lecture de A puis de B"/><span role="status">Lecture de A, puis de B…</span><button className="action-default" onClick={()=>{prepareAbort.current?.abort();sequence.current++;setPhase('unprepared');setError('Préparation interrompue.');}}>Annuler l’attente</button></>}</div>
-  {error&&<Message kind="error" onClose={()=>setError('')}>{error}</Message>}
-  {preferencesNotice&&<Message kind={preferencesConflict||preferencesResetRequired?'warning':'notice'} onClose={()=>setPreferencesNotice('')}>{preferencesNotice}{preferencesConflict?' Rechargez les préférences avant de les enregistrer à nouveau.':''}</Message>}
-  {!prepared&&phase!=='preparing'&&<div className="tm-empty" role="status">{phase==='stale'?'Cette comparaison a expiré. Relancez-la.':phase==='failed'?'La comparaison a échoué. Relancez-la.':phase==='index-unavailable'?'Un index vient de changer. Relancez la comparaison.':phase==='capacity-reached'?'Stockage temporaire plein : supprimez les fichiers expirés dans Maintenance.':phase==='permission-denied'?'Accès refusé : vérifiez vos autorisations administrateur.':'Choisissez deux Store Views, puis cliquez sur « Comparer ».'}</div>}
+  {a.store_id===b.store_id&&a.website_id===b.website_id&&<Message kind="notice">{t('You are comparing a Store View with itself.')}</Message>}
+  {!prepared&&av&&bv&&av.locale!==bv.locale&&<Message kind="notice">{t('Different languages (%1 and %2): the texts are expected to differ.',av.locale,bv.locale)}</Message>}
+  <div className="tm-actions"><button className="action-primary" disabled={!a.store_id||!b.store_id||phase==='preparing'} onClick={prepare}>{t('Compare')}</button><button className="action-default" disabled={phase==='preparing'} onClick={()=>{const oldA=a;change('a',b);setB(oldA);}}>{t('Swap A and B')}</button>{phase==='preparing'&&<><progress aria-label={t('Reading A then B')}/><span role="status">{t('Reading A, then B…')}</span><button className="action-default" onClick={()=>{prepareAbort.current?.abort();sequence.current++;setPhase('unprepared');setError(t('Preparation interrupted.'));}}>{t('Stop waiting')}</button></>}</div>
+  {error&&<Message kind="error" onClose={()=>setError('')}>{server(error)}</Message>}
+  {preferencesNotice&&<Message kind={preferencesConflict||preferencesResetRequired?'warning':'notice'} onClose={()=>setPreferencesNotice('')}>{preferencesNotice}{preferencesConflict?' '+t('Reload the preferences before saving them again.'):''}</Message>}
+  {!prepared&&phase!=='preparing'&&<div className="tm-empty" role="status">{phase==='stale'?t('This comparison has expired. Run it again.'):phase==='failed'?t('The comparison failed. Run it again.'):phase==='index-unavailable'?t('An index has just changed. Run the comparison again.'):phase==='capacity-reached'?t('Temporary storage full: delete the expired files in Maintenance.'):phase==='permission-denied'?t('Access denied: check your administrator permissions.'):t('Choose two Store Views, then click “Compare”.')}</div>}
   {prepared&&<>
-   {prepared.warnings.map(w=><Message key={w} kind="warning">{w}</Message>)}
-   <div className="tm-toolbar"><form role="search" onSubmit={e=>{e.preventDefault();setFilter('q',search);}}><input className="admin__control-text" aria-label="Rechercher dans la comparaison" placeholder="Texte original ou traduction…" maxLength={256} value={search} onChange={e=>setSearch(e.target.value)}/><button className="action-default">Rechercher</button></form></div>
-   <fieldset className="tm-axes"><legend className="admin__field-label">Montrer les textes qui diffèrent par :</legend>{axes.map(axis=><label key={axis}><input type="checkbox" aria-label={'Différence '+axisLabels[axis]} checked={filters.axes.includes(axis)} onChange={e=>setFilter('axes',e.target.checked?[...filters.axes,axis]:filters.axes.filter(x=>x!==axis))}/>{axisLabels[axis]} ({pageData?.counts[axis]??'…'})</label>)}{!filters.axes.length&&<span className="admin__field-note">Aucun critère : tous les textes sont affichés.</span>}</fieldset>
-   <details className="tm-details"><summary>Filtres, tri et affichage</summary>
-    <div className="tm-fields"><Field label="Type"><select className="admin__control-select" value={filters.kind} onChange={e=>setFilter('kind',e.target.value)}><option value="">Tous</option>{['php','js','mixed'].map(k=><option key={k} value={k}>{kinds[k]}</option>)}</select></Field>{(['a','b'] as const).map(side=><React.Fragment key={side}><Field label={'État '+side.toUpperCase()}><select className="admin__control-select" value={filters[sideFilterKeys[side].status]} onChange={e=>setFilter(sideFilterKeys[side].status,e.target.value)}><option value="">Tous</option>{['available','missing','identical','empty','overridden','absent'].map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></Field><Field label={'Source '+side.toUpperCase()}><input className="admin__control-text" maxLength={256} placeholder="Module ou fichier" value={filters[sideFilterKeys[side].source]} onChange={e=>setFilter(sideFilterKeys[side].source,e.target.value)}/></Field></React.Fragment>)}</div>
-    <div className="tm-fields"><Field label="Trier par"><select className="admin__control-select" aria-label="Tri comparaison" value={sort} onChange={e=>{setSort(e.target.value);setPage(1);}}><option value="phrase">Texte original</option><option value="value_a">Valeur A</option><option value="value_b">Valeur B</option><option value="difference">Différences</option></select></Field><Field label="Ordre"><select className="admin__control-select" aria-label="Ordre comparaison" value={direction} onChange={e=>{setDirection(e.target.value as 'ASC'|'DESC');setPage(1);}}><option value="ASC">Croissant</option><option value="DESC">Décroissant</option></select></Field><Field label="Densité"><select className="admin__control-select" aria-label="Densité de la comparaison" value={density} onChange={e=>setDensity(e.target.value as Density)}><option value="comfortable">Confortable</option><option value="compact">Compacte</option></select></Field>
-     <label className="tm-check"><input type="checkbox" checked={displayColumns.differences} onChange={e=>setDisplayColumns(x=>({...x,differences:e.target.checked}))}/>Colonne Différences</label><label className="tm-check"><input type="checkbox" checked={displayColumns.explanation} onChange={e=>setDisplayColumns(x=>({...x,explanation:e.target.checked}))}/>Colonne Explication</label></div>
-    <div className="tm-actions"><button className="action-default" disabled={!preferencesReady||preferencesBusy||preferencesResetRequired} onClick={()=>persistPreferences()}>Enregistrer mon affichage</button><button className="action-tertiary" onClick={resetDisplay}>Affichage par défaut</button><button className="action-tertiary" disabled={preferencesBusy} onClick={readPreferences}>Recharger les préférences</button><button className="action-tertiary" disabled={!preferencesReady||preferencesBusy} onClick={()=>persistPreferences(true)}>Réinitialiser mes préférences enregistrées</button></div>
+   {prepared.warnings.map(w=><Message key={w} kind="warning">{server(w)}</Message>)}
+   <div className="tm-toolbar"><form role="search" onSubmit={e=>{e.preventDefault();setFilter('q',search);}}><input className="admin__control-text" aria-label={t('Search in the comparison')} placeholder={t('Original text or translation…')} maxLength={256} value={search} onChange={e=>setSearch(e.target.value)}/><button className="action-default">{t('Search')}</button></form></div>
+   <fieldset className="tm-axes"><legend className="admin__field-label">{t('Show the texts that differ by:')}</legend>{axes.map(axis=><label key={axis}><input type="checkbox" aria-label={t('Difference: %1',axisLabels[axis])} checked={filters.axes.includes(axis)} onChange={e=>setFilter('axes',e.target.checked?[...filters.axes,axis]:filters.axes.filter(x=>x!==axis))}/>{axisLabels[axis]} ({pageData?.counts[axis]??'…'})</label>)}{!filters.axes.length&&<span className="admin__field-note">{t('No criterion: all the texts are shown.')}</span>}</fieldset>
+   <details className="tm-details"><summary>{t('Filters, sorting and display')}</summary>
+    <div className="tm-fields"><Field label={t('Type')}><select className="admin__control-select" value={filters.kind} onChange={e=>setFilter('kind',e.target.value)}><option value="">{t('All')}</option>{['php','js','mixed'].map(k=><option key={k} value={k}>{kinds[k]}</option>)}</select></Field>{(['a','b'] as const).map(side=><React.Fragment key={side}><Field label={t('Status %1',side.toUpperCase())}><select className="admin__control-select" value={filters[sideFilterKeys[side].status]} onChange={e=>setFilter(sideFilterKeys[side].status,e.target.value)}><option value="">{t('All')}</option>{['available','missing','identical','empty','overridden','absent'].map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></Field><Field label={t('Source %1',side.toUpperCase())}><input className="admin__control-text" maxLength={256} placeholder={t('Module or file')} value={filters[sideFilterKeys[side].source]} onChange={e=>setFilter(sideFilterKeys[side].source,e.target.value)}/></Field></React.Fragment>)}</div>
+    <div className="tm-fields"><Field label={t('Sort by')}><select className="admin__control-select" aria-label={t('Comparison sort')} value={sort} onChange={e=>{setSort(e.target.value);setPage(1);}}><option value="phrase">{t('Original text')}</option><option value="value_a">{t('Value A')}</option><option value="value_b">{t('Value B')}</option><option value="difference">{t('Differences')}</option></select></Field><Field label={t('Sort direction')}><select className="admin__control-select" aria-label={t('Comparison sort direction')} value={direction} onChange={e=>{setDirection(e.target.value as 'ASC'|'DESC');setPage(1);}}><option value="ASC">{t('Ascending')}</option><option value="DESC">{t('Descending')}</option></select></Field><Field label={t('Density')}><select className="admin__control-select" aria-label={t('Comparison density')} value={density} onChange={e=>setDensity(e.target.value as Density)}><option value="comfortable">{t('Comfortable')}</option><option value="compact">{t('Compact')}</option></select></Field>
+     <label className="tm-check"><input type="checkbox" checked={displayColumns.differences} onChange={e=>setDisplayColumns(x=>({...x,differences:e.target.checked}))}/>{t('Differences column')}</label><label className="tm-check"><input type="checkbox" checked={displayColumns.explanation} onChange={e=>setDisplayColumns(x=>({...x,explanation:e.target.checked}))}/>{t('Explanation column')}</label></div>
+    <div className="tm-actions"><button className="action-default" disabled={!preferencesReady||preferencesBusy||preferencesResetRequired} onClick={()=>persistPreferences()}>{t('Save my display')}</button><button className="action-tertiary" onClick={resetDisplay}>{t('Default display')}</button><button className="action-tertiary" disabled={preferencesBusy} onClick={readPreferences}>{t('Reload preferences')}</button><button className="action-tertiary" disabled={!preferencesReady||preferencesBusy} onClick={()=>persistPreferences(true)}>{t('Reset my saved preferences')}</button></div>
    </details>
-   <div className="tm-grid-top"><strong role="status">{loading||!pageData?'Chargement…':`${count(pageData.total,'texte')} sur ${pageData.unfiltered_total.toLocaleString('fr-CH')}`}</strong><Pager label="Pages du comparateur" page={page} pages={pages} busy={loading} onPage={setPage} size={size} onSize={n=>{setSize(n);setPage(1);}}/></div>
-   <div className="tm-table-wrap" aria-busy={loading}><table className="data-grid tm-compare-table"><thead><tr><th>Texte original</th><th>Valeur A · {av?.code||a.store_id}</th><th>Valeur B · {bv?.code||b.store_id}</th>{displayColumns.differences&&<th>Différences</th>}{displayColumns.explanation&&<th>Explication</th>}</tr></thead><tbody>{pageData?.items.map(row=><tr key={row.key_hash}><td><span className="tm-clamp">{row.phrase}</span></td>{(['a','b'] as const).map(side=><td key={side}><span className="tm-clamp">{shownValue(row[side].effective_value,row[side].inventory_present)}</span>{row[side].inventory_present&&<small>{kinds[row[side].kind]||row[side].kind} · {labels[row[side].status]||row[side].status}</small>}</td>)}{displayColumns.differences&&<td>{axes.filter(axis=>row.differences[axis]).map(axis=>axisLabels[axis]).join(', ')||'Aucune'}</td>}{displayColumns.explanation&&<td><button className="action-tertiary" aria-label={'Expliquer '+row.phrase} disabled={detailBusy} onClick={e=>openDetail(row,e)}>Expliquer</button></td>}</tr>)}{!loading&&pageData?.items.length===0&&<tr><td colSpan={3+Number(displayColumns.differences)+Number(displayColumns.explanation)}>Aucun texte ne correspond à ces filtres.</td></tr>}</tbody></table></div>
+   <div className="tm-grid-top"><strong role="status">{loading||!pageData?t('Loading…'):t('%1 of %2',count(pageData.total,'%1 text','%1 texts'),num(pageData.unfiltered_total))}</strong><Pager label={t('Comparison pages')} page={page} pages={pages} busy={loading} onPage={setPage} size={size} onSize={n=>{setSize(n);setPage(1);}}/></div>
+   <div className="tm-table-wrap" aria-busy={loading}><table className="data-grid tm-compare-table"><thead><tr><th>{t('Original text')}</th><th>{t('Value A · %1',av?.code||a.store_id)}</th><th>{t('Value B · %1',bv?.code||b.store_id)}</th>{displayColumns.differences&&<th>{t('Differences')}</th>}{displayColumns.explanation&&<th>{t('Explanation')}</th>}</tr></thead><tbody>{pageData?.items.map(row=><tr key={row.key_hash}><td><span className="tm-clamp">{row.phrase}</span></td>{(['a','b'] as const).map(side=><td key={side}><span className="tm-clamp">{shownValue(row[side].effective_value,row[side].inventory_present)}</span>{row[side].inventory_present&&<small>{kinds[row[side].kind]||row[side].kind} · {labels[row[side].status]||row[side].status}</small>}</td>)}{displayColumns.differences&&<td>{axes.filter(axis=>row.differences[axis]).map(axis=>axisLabels[axis]).join(', ')||t('None')}</td>}{displayColumns.explanation&&<td><button className="action-tertiary" aria-label={t('Explain %1',row.phrase)} disabled={detailBusy} onClick={e=>openDetail(row,e)}>{t('Explain')}</button></td>}</tr>)}{!loading&&pageData?.items.length===0&&<tr><td colSpan={3+Number(displayColumns.differences)+Number(displayColumns.explanation)}>{t('No text matches these filters.')}</td></tr>}</tbody></table></div>
   </>}
-  {detail&&<><div className="modals-overlay" onClick={closeDetail}/><div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Pourquoi cette traduction ?" className="modal-popup _show tm-popup"><div className="modal-inner-wrap"><header className="modal-header"><h1 className="modal-title">Pourquoi cette traduction ?</h1><button autoFocus className="action-close" aria-label="Fermer (Échap)" title="Fermer (Échap)" onClick={closeDetail}/></header><div className="modal-content"><div className="tm-box tm-phrase">{detail.phrase.trim()}</div><div className="tm-compare-pair"><ExplainSide label="A" value={detail.a}/><ExplainSide label="B" value={detail.b}/></div><p className="admin__field-note">Les sources sont observées ; la priorité n’est indiquée que lorsqu’elle est prouvée.</p></div></div></div></>}
+  {detail&&<><div className="modals-overlay" onClick={closeDetail}/><div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('Why this translation?')} className="modal-popup _show tm-popup"><div className="modal-inner-wrap"><header className="modal-header"><h1 className="modal-title">{t('Why this translation?')}</h1><button autoFocus className="action-close" aria-label={t('Close (Esc)')} title={t('Close (Esc)')} onClick={closeDetail}/></header><div className="modal-content"><div className="tm-box tm-phrase">{detail.phrase.trim()}</div><div className="tm-compare-pair"><ExplainSide label="A" value={detail.a}/><ExplainSide label="B" value={detail.b}/></div><p className="admin__field-note">{t('These are the observed sources; the priority is shown only when it is proven.')}</p></div></div></div></>}
  </section>;
 }

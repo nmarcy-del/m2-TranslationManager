@@ -34,7 +34,7 @@ class Transfers
             foreach ($locales as $locale) {
                 $resolution=$this->catalog->value($data,$key,$locale,(string)($p['policy']??''),(int)($p['references'][$locale]??$p['reference']??0),$overrides);
                 $resolutionContexts[$locale]=$resolution['target']?['store_code'=>$resolution['target']['store_code'],'theme_id'=>$resolution['target']['theme_id']]:['store_code'=>'Sources communes','theme_id'=>null];
-                if ($resolution['decision_required']) { throw new \DomainException('Divergent Store Views: choose Sources communes or a reference Store View before exporting.'); }
+                if ($resolution['decision_required']) { throw new \DomainException('Divergent Store Views: choose Common sources or a reference Store View before exporting.'); }
                 if ($resolution['missing']) { $missing++; } if ($resolution['divergent']) { $divergences++; }
                 $r[]=$resolution['value']??'';
             }
@@ -51,7 +51,7 @@ class Transfers
         $token=$this->catalog->put($output,$user);
         return ['preview_token'=>$token,'count'=>count($keys),'locales'=>$locales,'columns'=>$header??['key','translation'],
             'sample'=>array_slice($rows,0,8),'missing'=>$missing,'divergences'=>$divergences,'estimated_bytes'=>strlen(json_encode($rows)),
-            'scope'=>$data['meta'],'resolution_contexts'=>$resolutionContexts,'safe'=>$safe,'warnings'=>['Sources communes exclut les surcharges DB et module propres aux Store Views.','CSV Magento exact : importer les colonnes comme texte dans un tableur. Le mode matriciel sécurisé préfixe les cellules à risque par une apostrophe.']];
+            'scope'=>$data['meta'],'resolution_contexts'=>$resolutionContexts,'safe'=>$safe,'warnings'=>['Common sources leave out the database and module overrides of the Store Views.','Exact Magento CSV: import the columns as text in a spreadsheet. The protected multilingual table adds an apostrophe before risky cells.']];
     }
     public function export(array $p,int $user,string $path,callable $progress): array
     {
@@ -68,7 +68,7 @@ class Transfers
             if ($preview['header']) { $this->codec->put($h,$preview['header']); }
             $count=count($preview['rows']);
             foreach (array_chunk($preview['rows'],500) as $batch=>$rows) {
-                $progress($batch*500,$count,'Génération CSV');
+                $progress($batch*500,$count,'Generating the CSV');
                 foreach ($rows as $r) {
                     if ($preview['safe']) { $r=array_map(static fn($s)=>CsvCodec::protect((string)$s),$r); }
                     $this->codec->put($h,$r);
@@ -99,18 +99,18 @@ class Transfers
             $key=(string)($row['cells'][$mapping['key']]??''); $hash=hash('sha256',$key);
             foreach ($mapping['locales'] as $column=>$locale) {
                 $value=(string)($row['cells'][$column]??''); $decision=''; $message=$row['error']??''; $scopeHash=null;
-                if (!$message&&!$this->storage->storable($key.$value)) { $message='Emoji non pris en charge par la base de données de Magento : retirez-le.'; }
+                if (!$message&&!$this->storage->storable($key.$value)) { $message='Emoji not supported by the Magento database, remove it.'; }
                 foreach ($data['contexts'] as $sh=>$context) { if ($context['scope']['store_id']===$store && $context['scope']['locale']===$locale) { $scopeHash=$sh; break; } }
                 $o=$scopeHash?($overrides[$scopeHash][$hash]??null):null; $current=null;
                 if ($file['columns']===CsvCodec::HEADER && $scopeHash) {
                     $scope=$data['contexts'][$scopeHash]['scope'];
-                    if (($row['cells'][2]??'')!==$locale || (int)($row['cells'][3]??-1)!==$scope['store_id'] || (int)($row['cells'][4]??-1)!==$scope['theme_id'] || ($row['cells'][5]??'')!==$scope['area']) { $message='Les métadonnées du CSV enrichi ne correspondent pas à la Store View/locale/thème/zone cible.'; }
+                    if (($row['cells'][2]??'')!==$locale || (int)($row['cells'][3]??-1)!==$scope['store_id'] || (int)($row['cells'][4]??-1)!==$scope['theme_id'] || ($row['cells'][5]??'')!==$scope['area']) { $message='The metadata of the enriched CSV does not match the target Store View, locale, theme or area.'; }
                 }
                 if ($scopeHash) { $current=$this->catalog->value($data,$hash,$locale,'',$store,$overrides)['value']; }
                 if (in_array($row['line'],$excluded,true)) { $decision='excluded'; }
-                elseif ($message||$key==='') { $decision='invalid'; $message=$message?:'Clé vide'; }
-                elseif (!$scopeHash) { $decision='invalid'; $message='Contexte de locale absent : préparer cette locale pour la Store View de référence.'; }
-                elseif (isset($seen[$locale][$hash])) { $decision='duplicate'; $message='Doublon de clé et locale'; }
+                elseif ($message||$key==='') { $decision='invalid'; $message=$message?:'Empty key'; }
+                elseif (!$scopeHash) { $decision='invalid'; $message='Locale context missing. Prepare this locale for the reference Store View.'; }
+                elseif (isset($seen[$locale][$hash])) { $decision='duplicate'; $message='Duplicate key and locale'; }
                 elseif ($value===''&&$empty==='skip') { $decision='empty_skipped'; }
                 else {
                     $proposal=$value===''&&$empty==='delete'?null:$value;

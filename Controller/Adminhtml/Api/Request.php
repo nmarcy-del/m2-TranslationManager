@@ -30,7 +30,7 @@ class Request extends Action implements \Magento\Framework\App\Action\HttpPostAc
     private function json(array $p,string $key): array
     {
         $r=json_decode((string)($p[$key]??'{}'),true,32,JSON_THROW_ON_ERROR);
-        if (!is_array($r)) { throw new \InvalidArgumentException('Invalid '.$key); } return $r;
+        if (!is_array($r)) { throw new \InvalidArgumentException('Invalid request field: '.$key); } return $r;
     }
     public function execute()
     {
@@ -66,7 +66,7 @@ class Request extends Action implements \Magento\Framework\App\Action\HttpPostAc
                     register_shutdown_function(static function() use(&$reserve) {
                         $e=error_get_last();if ($e&&in_array($e['type'],[E_ERROR,E_CORE_ERROR,E_COMPILE_ERROR],true)) {
                             $reserve='';if (!headers_sent()) { http_response_code(504);header('Content-Type: application/json'); }
-                            echo json_encode(['ok'=>false,'error'=>'Lecture directe interrompue par une limite serveur. Réduisez le périmètre ou lancez explicitement une indexation. Aucun discover créé.']);
+                            echo json_encode(['ok'=>false,'error'=>'Direct read interrupted by a server limit. Narrow the scope or start an indexing run. No background job was started.']);
                         }
                     });
                 }

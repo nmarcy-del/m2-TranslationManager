@@ -48,7 +48,7 @@ class Catalog
         SharedFiles::reset(); $started=microtime(true); $count=0; $db=$this->storage->db();
         try {
             foreach ($scopes as $hash=>$context) {
-                $progress($count,count($scopes),'Résolution '.$context['store_code'].' / '.$context['scope']['locale']);
+                $progress($count,count($scopes),'Resolving: '.$context['store_code'].' / '.$context['scope']['locale']);
                 if (microtime(true)-$started>300) { throw new \RuntimeException('Preparation exceeded 300 seconds. Narrow the scope.'); }
                 $scope=Scope::fromArray($context['scope']);
                 if ($mode==='index') { $this->indexing->execute($scope,$controller,(string)($p['index_module']??'')); }
@@ -58,7 +58,7 @@ class Catalog
                     $context['index_id']=(int)$indexed['id']; $context['generation']=$indexed['generation'];
                 } else {
                     // Missing forced locale is resolved with the SAME collector; never represented as false missing cells.
-                    if ($mode==='indexed'&&!in_array($scope->locale,$forced,true)) { throw new \InvalidArgumentException('Context not indexed: '.$context['store_code'].' / '.$scope->locale.'. Choose consultation directe.'); }
+                    if ($mode==='indexed'&&!in_array($scope->locale,$forced,true)) { throw new \InvalidArgumentException('Context not indexed, use the direct read: '.$context['store_code'].' / '.$scope->locale); }
                     $rows=$this->indexer->execute($scope,$controller,true)['rows']; $context['temporary']=true;
                 }
                 $context['rows']=[];
@@ -80,7 +80,7 @@ class Catalog
             $data['metrics']=['source_records'=>count($data['sources']),'shared_loads'=>SharedFiles::$reads,'seconds'=>round(microtime(true)-$started,3)];
             $actualModes=array_unique(array_map(static fn($c)=>isset($c['index_id'])?'indexed':'direct',$data['contexts']));
             $data['read_mode']=count($actualModes)===1?reset($actualModes):'mixed';
-            $token=$this->put($data,$user); $progress($count,$count,'Catalogue prêt');
+            $token=$this->put($data,$user); $progress($count,$count,'Catalogue ready');
             return ['token'=>$token,'count'=>count($data['keys']),'meta'=>$meta,'metrics'=>$data['metrics'],'expires_in'=>3600,'read_mode'=>$data['read_mode'],'generations'=>array_map(static fn($c)=>$c['generation']??null,$data['contexts'])];
         } finally { SharedFiles::reset(); }
     }
@@ -96,7 +96,7 @@ class Catalog
                 if ($generation!==$context['generation']) { throw new \DomainException('Index changed. Refresh and preview again.'); }
                 $key=Reading::stampKey(Scope::fromArray($context['scope'])->hash(),$data['controller_module'],(string)($data['request']['index_module']??''));
                 $stamp=dirname($this->directory()).'/index_metadata/'.$key.'.json';
-                if(is_file($stamp)){$fingerprint=json_decode(file_get_contents($stamp),true,512,JSON_THROW_ON_ERROR);if(($fingerprint['generation']??'')===$generation&&!Reading::filesUnchanged($fingerprint['files'])){throw new \DomainException('Index obsolète : les sources ont changé. Réindexer avant de consulter, importer ou exporter ces données indexées.');}}
+                if(is_file($stamp)){$fingerprint=json_decode(file_get_contents($stamp),true,512,JSON_THROW_ON_ERROR);if(($fingerprint['generation']??'')===$generation&&!Reading::filesUnchanged($fingerprint['files'])){throw new \DomainException('Index obsolete, the sources have changed. Index again before reading, importing or exporting this data.');}}
 
             }
         }
@@ -201,7 +201,7 @@ class Catalog
             $provenance=array_filter($filters,static fn($v,$k)=>in_array($k,['category','module','package'],true)&&$v!=='',ARRAY_FILTER_USE_BOTH);
             if ($provenance && !array_filter($fileSources,static function($s) use($provenance) {foreach($provenance as $k=>$v){if(($s[$k]??'')!==$v)return false;}return true;})) { continue; }
             $out[]=['key_hash'=>$key,'phrase'=>$phrase,'effective'=>$value['value'],'kind'=>$kind,'status'=>$status,'sources'=>array_values($sources),
-                'primary_source'=>$active?'Surcharge de la Store View':$this->primarySource(array_values($sources),$viewContext['chain']??[]),'conflict'=>$conflict,'resolution'=>$value,'revision'=>$target['revision']??null,'scope_hash'=>$target['scope_hash']??null];
+                'primary_source'=>$active?'Store View override':$this->primarySource(array_values($sources),$viewContext['chain']??[]),'conflict'=>$conflict,'resolution'=>$value,'revision'=>$target['revision']??null,'scope_hash'=>$target['scope_hash']??null];
         }
         return $out;
     }
@@ -209,11 +209,11 @@ class Catalog
     {
         $definitions=array_values(array_filter($sources,static fn($s)=>($s['stage']??'')!=='usage'&&($s['value']??null)!==null));
         $winners=array_values(array_filter($definitions,static fn($s)=>!empty($s['effective'])));$s=$winners?end($winners):($definitions?end($definitions):null);
-        if (!$s) { return 'Usage sans définition'; }
+        if (!$s) { return 'Used without definition'; }
         if ($s['category']==='database') { return 'DB'; }
         if ($s['category']==='theme') { foreach($chain as $t) { if (!empty($t['source_root'])&&str_starts_with($s['path'],$t['source_root'].'/')) { return $t['code']; } } }
         if ($s['category']==='theme'&&preg_match('~(?:frontend|adminhtml)/([^/]+/[^/]+)/~',$s['path'],$m)) { return $m[1]; }
-        return $s['module']?:($s['package']?:($s['category']==='theme'?'Thème (voir chemin)':$s['category']));
+        return $s['module']?:($s['package']?:($s['category']==='theme'?'Theme (see path)':$s['category']));
     }
     /** One ordering contract for the visible grid and filtered exports. */
     public function sortEntries(array $rows,array $p): array

@@ -8,11 +8,11 @@ const read=p=>readFileSync(path.join(root,p),'utf8');
 const compare=read('ui/src/compare.tsx'),main=read('ui/src/main.tsx'),css=read('ui/src/compare.css'),php=read('Model/Workspace/Comparison.php'),api=read('Controller/Adminhtml/Api/Request.php');
 
 test('trois onglets ; Comparer et Maintenance sont des liens',()=>{
- assert.match(main,/const tabs=\[\['Traductions','Traductions'\],[^\n]*'CSV'\]\]:\[\]\),\[TASKS,TASKS\]\];/);
- assert.match(main,/className="action-tertiary"[^\n]*>Comparer deux Store Views</);
- assert.match(main,/onClick=\{\(\)=>move\('Maintenance'\)\}>Maintenance</);
- assert.match(main,/tab==='Comparer'&&permissions.view/);
- assert.match(main,/tab!=='Comparer'/);
+ assert.match(main,/const tabs=\[\['translations',t\('Translations'\)\],[^\n]*'CSV'\]\]:\[\]\),\['tasks',t\('Task history'\)\]\];/);
+ assert.match(main,/className="action-tertiary"[^\n]*>\{t\('Compare two Store Views'\)\}</);
+ assert.match(main,/onClick=\{\(\)=>move\('maintenance'\)\}>\{t\('Maintenance'\)\}</);
+ assert.match(main,/tab==='compare'&&permissions.view/);
+ assert.match(main,/tab!=='compare'/);
 });
 test('compare A/B : Websites et Store Views indépendants',()=>{
  for(const fragment of ["'Website '+label","'Store View '+label"])assert.ok(compare.includes(fragment));
@@ -22,7 +22,7 @@ test('compare A/B : Websites et Store Views indépendants',()=>{
 test('prepare est explicite, choisit la source par côté et n’indexe jamais',()=>{
  assert.match(compare,/async function prepare\(\)/);assert.match(compare,/mode:readFrom\(await api<IndexInfo>\('indexState'/);
  assert.match(compare,/request=\{a:await side\(a\),b:await side\(b\)\}/);assert.match(compare,/api<Prepared>\('comparePrepare',\{request\}/);
- assert.match(compare,/onClick=\{prepare\}>Comparer</);
+ assert.match(compare,/onClick=\{prepare\}>\{t\('Compare'\)\}</);
  assert.doesNotMatch(compare,/useEffect\(\(\)=>\{\s*prepare\(\)/);
  assert.doesNotMatch(compare,/prepareWorkspace/);
 });
@@ -43,7 +43,7 @@ test('détail diffère de la page et respecte le token/phrase/hash',()=>{
  assert.match(compare,/api<CompareDetail>\('compareDetail',\{token:prepared\.token,key_hash:row\.key_hash,phrase:row\.phrase\}/);
  assert.match(compare,/aria-modal="true"/);assert.match(compare,/Escape/);assert.match(compare,/detailOrigin\.current\?\.focus\(\)/);
  assert.match(compare,/e\.key==='Tab'/);
- assert.match(compare,/source_explanation/);assert.match(compare,/Sources observées|sources sont observées/);
+ assert.match(compare,/source_explanation/);assert.match(compare,/observed sources/);
  assert.match(php,/\$row\[\$side\]\['sources'\]/);
 });
 test('différencier absent, null et vide explicite dans la grille',()=>{
@@ -53,7 +53,7 @@ test('différencier absent, null et vide explicite dans la grille',()=>{
 });
 test('lecture seule : aucun appel d’écriture de traduction dans le comparateur',()=>{
  assert.doesNotMatch(compare,/workspaceSave|workspaceRestore|workspaceImport|workspaceExport|overrideWriter/);
- assert.match(compare,/Lecture seule/);
+ assert.match(compare,/Read only: no translation/);
 });
 test('les endpoints A/B existent et sont soumis à ACL view',()=>{
  for(const op of ['comparePrepare','comparePage','compareDetail'])assert.match(api,new RegExp("case '"+op+"'"));
@@ -61,7 +61,7 @@ test('les endpoints A/B existent et sont soumis à ACL view',()=>{
 });
 test('avertissement de locales différentes et même Store View',()=>{
  assert.match(compare,/av\.locale!==bv\.locale/);
- assert.match(compare,/même Store View avec elle-même/);
+ assert.match(compare,/comparing a Store View with itself/);
 });
 test('mise en page responsive et preuves de provenance sans HTML brut',()=>{
  assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);

@@ -9,7 +9,7 @@ class Indexing
     public function __construct(private Storage $storage,private Indexer $collector) {}
     public function execute(Scope $scope,string $controller='',string $module=''): array
     {
-        if ($module!==''&&!preg_match('/^[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+$/D',$module)) {throw new \InvalidArgumentException('Module invalide.');}
+        if ($module!==''&&!preg_match('/^[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+$/D',$module)) {throw new \InvalidArgumentException('Invalid module.');}
         $native=$this->collector->execute($scope,$controller,true);$rows=[];
         foreach($native['rows'] as $r){
             $sources=json_decode($r['sources'],true,512,JSON_THROW_ON_ERROR);

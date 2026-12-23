@@ -29,7 +29,7 @@
 - Interface d'administration refondue avec les classes Magento, compatible avec le module couleur : PASS dans Chromium avec cinq palettes. Installée sur l'instance avec `Del001_Core` et `Del001_AdminUiColorSwap`. Ne pas copier `qa/` dans `app/code` : `setup:di:compile` échoue dessus (`git archive` l'exclut). Détail dans `docs/v040/CHANGES.md`.
 - Suite du lot 1 : bandeau « sources communes, pas les surcharges » dans la vue de toutes les Store Views, bouton d'index masqué dans cette vue, message de retrait corrigé. Bundle installé sur l'instance. Import, export et index périmé testés : PASS.
 - Simplification de l'interface (lot 1) : trois onglets, source automatique, limite de module visible. PASS dans Chromium. Proposés ensuite, non validés : édition de plusieurs Store Views, export sur une page, alerte sur les surcharges dormantes, suppressions.
-- Documentation : `docs/GUIDE_UTILISATEUR.md` et `docs/GUIDE_TECHNIQUE.md`, écrits d'après le code, captures dans `docs/images/`. À tenir à jour avec l'écran. L'exemple d'écriture en PHP n'a pas été exécuté.
+- Documentation : `docs/USER_GUIDE.md` et `docs/TECHNICAL_GUIDE.md`, écrits d'après le code, captures dans `docs/images/`. À tenir à jour avec l'écran. L'exemple d'écriture en PHP n'a pas été exécuté.
 - Décision : pas de tâche cron pour réécrire `js-translation.json`, commun à toutes les Store Views d'un même thème et d'une même langue.
 - Recette du lot 1 terminée : droits partiels (`view`, `view,import`, `view,export`) à l'écran et côté serveur, message « Surcharge retirée » : PASS. Droits du rôle de démo restaurés. Sans droit d'export, les cases à cocher de la liste ne servaient à rien : elles sont maintenant masquées.
 
@@ -39,6 +39,10 @@
 - Aller-retour 0.4.0 → 0.3.4 → 0.4.0 en mode production sur la 2.4.8 : PASS, après correction de la procédure (`docs/v040/UPDATE_ROLLBACK.md`) : vider `generated/code` et `generated/metadata` avant `setup:upgrade`. Aucun changement de code. Scripts `prod.sh` et `fr.sh` dans `backups/tm040-scripts/maj/`. Instance remise comme avant.
 
 - README refait pour la publication (lien Buy Me a Coffee, captures au thème natif). Les captures ont révélé un blocage de l'export, corrigé et recompilé ; bundle installé sur la 2.4.8. Pour les refaire : `backups/tm040-scripts/captures/` (`demo.php set`, `nav_account.php create`, `shots.cjs`, puis `delete` et `clean`).
+
+- Interface traduisible (23/12/2026) : l'anglais est la langue source en PHP et en React, `i18n/en_US.csv` et `i18n/fr_FR.csv`. Le serveur et le cron répondent en anglais (texte fixe, ou « Texte fixe: détail »), l'écran traduit. Parcours Chromium PASS sur la 2.4.8 avec un compte `en_US` et un compte `fr_FR`. Scripts : `nav_ui.cjs` (anglais), `nav_ui_fr.cjs` (français), compte `captures/nav_account.php create <langue>`. Un compte `fr_CH` voit l'anglais tant que `i18n/fr_CH.csv` n'existe pas (Magento ne lit que la langue exacte). Règles pour ajouter un texte : `docs/TECHNICAL_GUIDE.md`.
+- Documentation en vigueur et captures en anglais ; documents historiques et ce journal laissés en français (décision de Nathan).
+- Constat sur `m2-AdminUiColorTheme` (lecture du code, non testé) : textes du studio de thème en anglais, mais pas de dossier `i18n/`, et le bundle appelle `t("…")`, que Magento ne devrait pas repérer pour `js-translation.json`. Non corrigé.
 
 **Prochaine étape** : à confirmer par Nathan. Cible : Luma ; Hyvä hors périmètre et non testé. Plus de recette prévue avant publication de la 0.4.0.
 

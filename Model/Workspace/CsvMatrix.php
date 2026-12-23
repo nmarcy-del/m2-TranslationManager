@@ -22,13 +22,13 @@ class CsvMatrix
         try { while (($r=fgetcsv($h,0,$delimiter,'"',''))!==false) {
             $line++; if ($line===1&&$header) { continue; } if ($r===[null]) { continue; }
             if (count($rows)>=10000) { throw new \InvalidArgumentException('CSV exceeds 10000 rows.'); }
-            $error=count($r)!==count($best)?'Nombre de colonnes incorrect':null;
-            foreach ($r as $cell) { if (strlen((string)$cell)>65535) { $error='Cellule supérieure à 65535 octets'; } }
+            $error=count($r)!==count($best)?'Wrong number of columns':null;
+            foreach ($r as $cell) { if (strlen((string)$cell)>65535) { $error='Cell larger than 65535 bytes'; } }
             if ($matrix) { $r=array_map(static fn($s)=>CsvCodec::unprotect((string)$s),$r); }
             $rows[]=['line'=>$line,'cells'=>$r,'error'=>$error];
         } } finally { fclose($h); }
         if (!$rows) { throw new \InvalidArgumentException('Empty CSV.'); }
-        return ['columns'=>$header?$best:array_map(static fn($n)=>'Colonne '.$n,range(1,count($best))),
+        return ['columns'=>$header?$best:array_map(static fn($n)=>'Column '.$n,range(1,count($best))),
             'header'=>$header,'delimiter'=>$delimiter,'rows'=>$rows,'sha256'=>hash('sha256',$bytes)];
     }
     public function mapping(array $file, array $mapping, string $defaultLocale): array

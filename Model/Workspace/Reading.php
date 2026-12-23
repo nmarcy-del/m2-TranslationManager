@@ -31,7 +31,7 @@ class Reading
     }
     public function forgetMetadata(array $context): void
     {
-        $path=$this->stampPath($context);if(is_file($path)&&!unlink($path)){throw new \RuntimeException('Index supprimé ; métadonnées de fichiers non supprimées. Consulter les logs.');}
+        $path=$this->stampPath($context);if(is_file($path)&&!unlink($path)){throw new \RuntimeException('Index deleted, but its file metadata could not be deleted. Check the logs.');}
     }
     private function stampPath(array $c): string { return $this->metadataDirectory().'/'.self::stampKey($c['scope_hash'],$c['controller_module'],(string)($c['index_module']??'')).'.json'; }
     public function selected(array $p): array
@@ -42,7 +42,7 @@ class Reading
     {
         $p=$this->selected($p);$meta=$this->websites->resolve($p);$scope=Scope::fromArray($meta['contexts'][0]['scope']);$db=$this->storage->db();
         $c=$db->fetchRow($db->select()->from($this->storage->table('context'))->where('scope_hash = ?',$scope->hash())->where('controller_module = ?',trim((string)($p['controller_module']??'')))->where('index_module = ?',(string)($p['index_module']??'')));
-        if (!$c) { return ['state'=>'absent','label'=>'Index absent','context'=>$scope->toArray()]; }
+        if (!$c) { return ['state'=>'absent','label'=>'No index','context'=>$scope->toArray()]; }
         $out=['state'=>$c['state']==='ready'&&$c['generation']?'available':($c['state']==='indexing'?'indexing':'obsolete'),
             'context_id'=>(int)$c['id'],'context'=>$scope->toArray(),'generation'=>$c['generation'],'indexed_at'=>$c['indexed_at'],'source_check'=>'legacy-unverified'];
         $stamp=$this->stampPath($c);
@@ -55,7 +55,7 @@ class Reading
                 if(!self::filesUnchanged($s['files'])){$out['state']='obsolete';}
             }
         }
-        $out['label']=['available'=>'Index disponible','obsolete'=>'Index obsolète','indexing'=>'Indexation en cours'][$out['state']];return $out;
+        $out['label']=['available'=>'Index available','obsolete'=>'Index obsolete','indexing'=>'Indexing in progress'][$out['state']];return $out;
     }
     public function stamp(array $result,int $user): void
     {
@@ -79,7 +79,7 @@ class Reading
     public function open(array $p,int $user): array
     {
         $p=$this->selected($p);$mode=(string)($p['mode']??'direct');
-        if (!in_array($mode,['direct','indexed'],true)) { throw new \InvalidArgumentException('Choisir Consultation directe ou Index.'); }
+        if (!in_array($mode,['direct','indexed'],true)) { throw new \InvalidArgumentException('Choose the direct read or the index.'); }
         $state=$this->indexState($p);
         if ($mode==='indexed'&&$state['state']!=='available') { return ['read_mode'=>'indexed','index'=>$state,'token'=>null,'meta'=>$this->websites->describeSelection($p)]; }
         if ($mode==='direct') {
@@ -87,7 +87,7 @@ class Reading
             if (PHP_SAPI!=='cli') { @set_time_limit(45); }
             $started=microtime(true);
             $progress=static function() use($started) {
-                if (microtime(true)-$started>35 || memory_get_usage(true)>384*1024*1024 || connection_aborted()) { throw new \DomainException('Lecture directe interrompue (temps, mémoire ou connexion). Réduisez le périmètre ou choisissez explicitement Indexer ce périmètre. Aucun job lancé.'); }
+                if (microtime(true)-$started>35 || memory_get_usage(true)>384*1024*1024 || connection_aborted()) { throw new \DomainException('Direct read interrupted (time, memory or connection). Narrow the scope or create an index. No background job was started.'); }
             };
         } else { $progress=static function(){}; }
         $result=$this->catalog->prepare($p+['mode'=>$mode],$user,$progress);

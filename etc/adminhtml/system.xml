@@ -22,8 +22,8 @@
                    showInDefault="1"
                    showInWebsite="1"
                    showInStore="1">
-                <label>Gestion des traductions</label>
-                <comment>Accès au gestionnaire de traductions PHP et JavaScript.</comment>
+                <label>Translation management</label>
+                <comment>Access to the PHP and JavaScript translation manager.</comment>
                 <attribute type="expanded">1</attribute>
                 <field id="open_manager"
                        translate="label comment"
@@ -33,7 +33,7 @@
                        showInWebsite="1"
                        showInStore="1">
                     <label>Translation Manager</label>
-                    <comment>Ouvre l'inventaire, les filtres et les opérations d'import/export.</comment>
+                    <comment>Opens the inventory, the filters and the import and export operations.</comment>
                     <frontend_model>Del001\TranslationManager\Block\Adminhtml\System\Config\OpenManager</frontend_model>
                 </field>
             </group>

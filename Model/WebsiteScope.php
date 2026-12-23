@@ -50,7 +50,7 @@ class WebsiteScope
     public function selection(array $p): array
     {
         $w=null; foreach ($this->websites() as $candidate) { if ($candidate['id']===(int)($p['website_id']??0)) { $w=$candidate;break; } }
-        if (!$w) { throw new \InvalidArgumentException('Choisir un Website configuré.'); }
+        if (!$w) { throw new \InvalidArgumentException('Choose a configured Website.'); }
         if (empty($p['store_id'])&&empty($p['advanced_compare'])) { $p['store_id']=$w['default_store_id']; }
         $this->resolve($p); return $p;
     }
@@ -62,7 +62,7 @@ class WebsiteScope
             if ($c['scope']['store_id']!==$scope['store_id']&&$c['scope']['locale']===$scope['locale']&&$c['scope']['theme_id']===$scope['theme_id']) { $same[]=$c['store_code']; }
         }
         $selected['same_sources_views']=$same;
-        $selected['same_sources_warning']='Même locale et même thème ne garantissent pas des valeurs identiques : les surcharges DB peuvent différer.';
+        $selected['same_sources_warning']='The same locale and theme do not guarantee identical values, because database overrides may differ.';
         return $selected;
     }
     public function resolve(array $p): array
@@ -78,7 +78,7 @@ class WebsiteScope
             $themeValue=$this->design->getConfigurationDesignTheme($area,$area==='frontend'?['store'=>$v['id']]:[]);
             if (is_numeric($themeValue)) { $theme=$this->themes->getThemeById((int)$themeValue); }
             else { $full=(string)$themeValue; if (!str_starts_with($full,$area.'/')) { $full=$area.'/'.$full; } $theme=$this->themes->getThemeByFullPath($full); }
-            if (!$theme || !$theme->getId() || $theme->getArea()!==$area) { throw new \InvalidArgumentException('Magento did not resolve a registered '.$area.' theme.'); }
+            if (!$theme || !$theme->getId() || $theme->getArea()!==$area) { throw new \InvalidArgumentException('Magento did not resolve a registered theme for area: '.$area); }
             $chain=$this->chain((int)$theme->getId(),$area);
             $scope=new Scope($area==='adminhtml'?0:$v['id'],$locale,(int)$theme->getId(),$area);
             $v['theme_chain']=$chain; $v['locale']=$locale;
@@ -89,7 +89,7 @@ class WebsiteScope
         return ['website'=>$w['name'],'website_id'=>$website,'store_id'=>$store,'area'=>$area,'views'=>$views,
             'locales'=>array_keys($locales),'contexts'=>array_values($contexts),'active_themes'=>count($active),
             'common_parents'=>count(array_filter($parents,static fn($n)=>$n===count($views))),
-            'warnings'=>[$area==='adminhtml'?'Admin: locale de configuration par défaut, indépendante de la langue de session admin.':'Thèmes de configuration par défaut. Les exceptions User Agent, designs planifiés et changements contextuels ne sont pas simulés.',
-                'Sans contrôleur, les valeurs PHP sont globales ; une page réelle peut appliquer une autre priorité de module.']];
+            'warnings'=>[$area==='adminhtml'?'Admin: default configuration locale, independent of the language of the admin session.':'Themes from the default configuration. User agent exceptions, scheduled designs and contextual changes are not simulated.',
+                'Without a controller, PHP values are global; a real page may apply another module priority.']];
     }
 }

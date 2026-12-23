@@ -1,71 +1,70 @@
-# Del001 Translation Manager pour Magento 2
+# Del001 Translation Manager for Magento 2
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/del001)
 
-Corriger les textes d'une boutique Magento 2 depuis l'administration, Store View par Store View, sans toucher aux fichiers CSV du thème ni redéployer.
+Fix the texts of a Magento 2 store from the admin panel, one Store View at a time, without touching the theme's CSV files or redeploying.
 
-![Liste des traductions d'une Store View](docs/images/traductions.jpg)
+![Translations of a Store View](docs/images/translations.jpg)
 
-## Fonctions
+## Features
 
-- **Chercher et modifier** un texte par son original ou sa traduction. Le changement est visible en boutique dès l'enregistrement, dans les pages, le JavaScript, l'API REST et les e-mails de vente.
-- **Voir d'où vient un texte** : module, thème, pack de langue ou surcharge, et lequel l'emporte.
-- **Revenir en arrière** : chaque texte garde son historique, et aucun fichier n'est modifié.
-- **Importer un CSV** avec vérification ligne par ligne avant d'écrire.
-- **Exporter en CSV**, au format standard de Magento ou en tableau multilingue.
-- **Comparer deux Store Views** en lecture seule.
-- **Donner des droits séparés** : consulter, modifier, importer, exporter, indexer, maintenance.
+- **Find and edit** a text by its original wording or its translation. The change is live as soon as it is saved, in pages, JavaScript, the REST API and sales emails.
+- **See where a text comes from**: module, theme, language pack or override, and which one wins.
+- **Go back**: every text keeps its history, and no file is modified.
+- **Import a CSV** with a row-by-row check before anything is written.
+- **Export to CSV**, in Magento's standard format or as a multilingual table.
+- **Compare two Store Views**, read only.
+- **Grant separate permissions**: view, edit, import, export, index, maintenance.
 
-L'interface est en français.
+The interface is in English and French, and follows the language of the admin account. Other languages can be added with a CSV file in `i18n/`.
 
-| Modifier un texte | Vérifier un import |
+| Edit a text | Check an import |
 |---|---|
-| ![Volet de modification d'un texte](docs/images/modifier.jpg) | ![Vérification avant import](docs/images/importer.jpg) |
-| **Exporter** | **Comparer deux Store Views** |
-| ![Aperçu avant export](docs/images/exporter.jpg) | ![Comparaison de deux Store Views](docs/images/comparer.jpg) |
+| ![Panel to edit a text](docs/images/edit.jpg) | ![Check before importing](docs/images/import.jpg) |
+| **Export** | **Compare two Store Views** |
+| ![Preview before exporting](docs/images/export.jpg) | ![Comparison of two Store Views](docs/images/compare.jpg) |
 
-## Compatibilité
+## Compatibility
 
-| Magento Open Source | PHP testé |
+| Magento Open Source | Tested PHP |
 |---|---|
 | 2.4.6 | 8.2 |
 | 2.4.7 | 8.3 |
 | 2.4.8 | 8.4 |
 | 2.4.9 | 8.5 |
 
-Testé avec le thème Luma. Hyvä et Adobe Commerce ne sont pas testés. Résultats et limites : [rapport de tests](docs/v040/TEST_REPORT.md).
+Tested with the Luma theme. Hyvä and Adobe Commerce are not tested. Results and limits: [test report](docs/v040/TEST_REPORT.md).
 
 ## Installation
 
-1. Télécharger le ZIP du dépôt et copier son contenu dans `app/code/Del001/TranslationManager`. Avec un `git clone`, supprimer le dossier `qa/` : `setup:di:compile` échoue dessus.
-2. Installer :
+1. Download the repository ZIP and copy its content to `app/code/Del001/TranslationManager`. With a `git clone`, delete the `qa/` folder: `setup:di:compile` fails on it.
+2. Install:
 
    ```bash
    bin/magento module:enable Del001_TranslationManager
    bin/magento setup:upgrade
    bin/magento setup:di:compile
-   bin/magento setup:static-content:deploy <locales>   # mode production
+   bin/magento setup:static-content:deploy <locales>   # production mode
    bin/magento cache:flush
    ```
 
-3. Ouvrir **Contenu > Del001 > Translation Manager**.
+3. Open **Content > Del001 > Translation Manager**.
 
-Le cron de Magento doit tourner : il traite les imports, les exports et les index. L'interface est déjà compilée, Node n'est pas nécessaire.
+The Magento cron must be running: it processes imports, exports and indexes. The interface is already compiled, Node is not needed.
 
-**Mise à jour depuis la 0.3.4** : suivre [la procédure](docs/v040/UPDATE_ROLLBACK.md). Il faut vider les classes compilées avant `setup:upgrade`, puis ré-enregistrer les rôles administrateur limités.
+**Updating from 0.3.4**: follow [the procedure](docs/v040/UPDATE_ROLLBACK.md). Clear the compiled classes before `setup:upgrade`, then save the restricted admin roles again.
 
 ## Documentation
 
-| Pour | Lire |
+| To | Read |
 |---|---|
-| Corriger, importer ou exporter des textes | [Guide utilisateur](docs/GUIDE_UTILISATEUR.md) |
-| Installer, exploiter, dépanner ou développer | [Guide technique](docs/GUIDE_TECHNIQUE.md) |
-| Mettre à jour ou revenir en arrière | [Mise à jour et retour arrière](docs/v040/UPDATE_ROLLBACK.md) |
-| Savoir ce qui a changé, ce qui est testé et ce qui ne l'est pas | [Changements](docs/v040/CHANGES.md), [rapport de tests](docs/v040/TEST_REPORT.md) |
-| Appeler l'export en HTTP | [Contrat d'export](docs/v034/API_EXPORT.md) |
-| Reprendre le chantier | [Journal de reprise](docs/JOURNAL_REPRISE.md) |
+| Fix, import or export texts | [User guide](docs/USER_GUIDE.md) |
+| Install, operate, troubleshoot or develop | [Technical guide](docs/TECHNICAL_GUIDE.md) |
+| Update or roll back | [Update and rollback](docs/v040/UPDATE_ROLLBACK.md) |
+| Know what changed, what is tested and what is not | [Changes](docs/v040/CHANGES.md), [test report](docs/v040/TEST_REPORT.md) |
+| Call the export over HTTP | [Export contract](docs/v034/API_EXPORT.md) |
 
-`docs/v031/` à `docs/v034/` et `docs/v040/LOT_*` sont des documents historiques.
+The other documents in `docs/v031/` to `docs/v034/` and `docs/v040/LOT_*` are historical, and `docs/JOURNAL_REPRISE.md` is the maintainers' work log. They are in French.
 
 ## Tests
 
@@ -73,14 +72,14 @@ Le cron de Magento doit tourner : il traite les imports, les exports et les inde
     php qa/snapshots_v040.php
     node --test ui/tests/*.mjs
 
-## Soutenir le projet
+## Support the project
 
-Si ce module vous fait gagner du temps, vous pouvez soutenir son développement avec un café. Merci !
+If this module saves you time, you can support its development with a coffee. Thank you!
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/del001)
 
-## Licence
+## License
 
-Copyright © nmarcy-del001. Module sous [licence MIT avec Commons Clause](LICENSE) : utilisation, modification et partage libres, y compris pour une boutique marchande, à condition de conserver la mention de l'auteur et la licence. Il est interdit de vendre le module, ou un service dont la valeur vient surtout de lui. Le code source est donc disponible, mais ce n'est pas une licence open source au sens de l'OSI.
+Copyright © nmarcy-del001. The module is under the [MIT license with Commons Clause](LICENSE): you may use, modify and share it freely, including for a commercial store, as long as you keep the author's notice and the license. You may not sell the module, or a service whose value comes mainly from it. The source code is therefore available, but this is not an open source license as defined by the OSI.
 
-Les composants tiers du bundle gardent leur propre licence : voir [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+The third-party components of the bundle keep their own licenses: see [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).

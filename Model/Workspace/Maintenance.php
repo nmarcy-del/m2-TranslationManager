@@ -21,16 +21,16 @@ class Maintenance
     {
         // Separate reserve: filling the reading-cache quota must never prevent its cleanup.
         foreach(glob($this->planDirectory().'/*.json')?:[] as $p){if(filemtime($p)<time()-900)unlink($p);}
-        if(count(glob($this->planDirectory().'/*.json')?:[])>=100){throw new \DomainException('Trop d’aperçus de maintenance récents. Attendre leur expiration (15 minutes).');}
+        if(count(glob($this->planDirectory().'/*.json')?:[])>=100){throw new \DomainException('Too many recent maintenance previews. Wait until they expire (15 minutes).');}
         $token=bin2hex(random_bytes(16));$data['owner']=$user;$data['expires']=time()+900;$bytes=json_encode($data,JSON_THROW_ON_ERROR);
         if(strlen($bytes)>256*1024){throw new \InvalidArgumentException('Maintenance plan too large. Narrow the scope.');}
         $path=$this->planPath($token);if(file_put_contents($path,$bytes)===false){throw new \RuntimeException('Cannot write maintenance plan.');}chmod($path,0600);return $token;
     }
     private function readPlan(string $token,int $user): array
     {
-        $path=$this->planPath($token);if(!is_file($path)){throw new \InvalidArgumentException('Aperçu de maintenance introuvable.');}
+        $path=$this->planPath($token);if(!is_file($path)){throw new \InvalidArgumentException('Maintenance preview not found.');}
         $data=json_decode(file_get_contents($path),true,512,JSON_THROW_ON_ERROR);
-        if($data['owner']!==$user||$data['expires']<time()){throw new \InvalidArgumentException('Aperçu expiré ou propriétaire différent.');}return $data;
+        if($data['owner']!==$user||$data['expires']<time()){throw new \InvalidArgumentException('Preview expired or owned by someone else.');}return $data;
     }
     private function active(): array
     {
@@ -49,12 +49,12 @@ class Maintenance
         return ['indexes'=>$rows,'snapshots'=>$temporary['snapshots'],'expired'=>$temporary['expired'],'bytes'=>$temporary['bytes'],
             'valid'=>$temporary['valid'],'retained'=>$temporary['retained'],'invalid'=>$temporary['invalid'],'last_cleanup'=>$temporary['last_cleanup'],
             'cleanup_blocked'=>$temporary['cleanup_blocked'],'active_jobs'=>$this->active(),
-            'selected'=>$this->reading->indexState($p),'warning'=>'Cache de lecture et index uniquement. Les surcharges, l’historique et les caches Magento restent conservés.'];
+            'selected'=>$this->reading->indexState($p),'warning'=>'Read cache and indexes only. Overrides, history and Magento caches are kept.'];
     }
     private function targets(array $p): array
     {
         $action=$p['action']??'';$ids=[];$files=[];
-        if (!in_array($action,['delete_index','delete_all_indexes','clear_direct','purge_expired'],true)) {throw new \InvalidArgumentException('Action de maintenance invalide.');}
+        if (!in_array($action,['delete_index','delete_all_indexes','clear_direct','purge_expired'],true)) {throw new \InvalidArgumentException('Invalid maintenance action.');}
         $selected=$this->reading->selected($p);$meta=$this->websites->resolve($selected);$scope=Scope::fromArray($meta['contexts'][0]['scope']);$db=$this->storage->db();
         if ($action==='delete_index'||$action==='delete_all_indexes') {
             $q=$db->select()->from($this->storage->table('context'),['id','scope_hash','controller_module','index_module','generation']);
@@ -67,23 +67,23 @@ class Maintenance
     }
     private function idle(): void
     {
-        if ($this->active()) {throw new \DomainException('Maintenance bloquée : terminer ou annuler les jobs actifs/en attente (y compris prévisualisations historiques). Aucune donnée supprimée.');}
+        if ($this->active()) {throw new \DomainException('Maintenance blocked. Finish or cancel the active and queued tasks, including old previews. Nothing was deleted.');}
     }
     public function preview(array $p,int $user): array
     {
         $this->idle();$targets=$this->targets($p);$count=count($targets['indexes'])+count($targets['files']);
-        $confirmation=$targets['action']==='delete_all_indexes'?'SUPPRIMER '.$count.' INDEX':'CONFIRMER '.$count;
+        $confirmation=$targets['action']==='delete_all_indexes'?'DELETE '.$count.' INDEXES':'CONFIRM '.$count;
         $payload=['type'=>'maintenance-preview','request'=>$p,'targets'=>$targets,'confirmation'=>$confirmation];
         return ['preview_token'=>$this->storePlan($payload,$user),'indexes'=>count($targets['indexes']),'files'=>count($targets['files']),
-            'scope'=>$targets['scope'],'confirmation'=>$confirmation,'warning'=>'Suppression ciblée : les aperçus/onglets dépendants devront être rechargés. Aucun override, historique, CSV ni cache Magento supprimé.'];
+            'scope'=>$targets['scope'],'confirmation'=>$confirmation,'warning'=>'Targeted deletion. Previews and tabs that depend on it must be reloaded. No override, history, CSV or Magento cache is deleted.'];
     }
     public function apply(array $p,int $user): array
     {
         $preview=$this->readPlan((string)($p['preview_token']??''),$user);
         if (($preview['type']??'')==='maintenance-done') {return $preview['result']+['already_applied'=>true];}
-        if (($preview['type']??'')!=='maintenance-preview'||($p['confirmation']??'')!==$preview['confirmation']) {throw new \InvalidArgumentException('Recopier la confirmation exacte de cet aperçu.');}
+        if (($preview['type']??'')!=='maintenance-preview'||($p['confirmation']??'')!==$preview['confirmation']) {throw new \InvalidArgumentException('Type the exact confirmation text of this preview.');}
         $this->idle();$current=$this->targets($preview['request']);
-        if ($current!==$preview['targets']) {throw new \DomainException('Les cibles ont changé. Recalculer l’aperçu avant suppression.');}
+        if ($current!==$preview['targets']) {throw new \DomainException('The targets have changed. Compute the preview again before deleting.');}
         $db=$this->storage->db();$db->beginTransaction();
         try {
             foreach($current['indexes'] as $c){
@@ -93,12 +93,12 @@ class Maintenance
             $db->commit();
         }catch(\Throwable $e){$db->rollBack();throw $e;}
         foreach($current['indexes'] as $context){$this->reading->forgetMetadata($context);}
-        foreach($current['files'] as $name=>$signature){if(!$this->catalog->deleteSnapshot($name,$signature)){throw new \DomainException('Fichier temporaire absent ou modifié. Recalculer l’aperçu pour terminer la maintenance.');}}
+        foreach($current['files'] as $name=>$signature){if(!$this->catalog->deleteSnapshot($name,$signature)){throw new \DomainException('Temporary file missing or modified. Compute the preview again to finish the maintenance.');}}
         $result=['deleted_indexes'=>count($current['indexes']),'deleted_files'=>count($current['files']),'preserved'=>['overrides','history','native_translations','source_csv','magento_caches']];
         $record=['date'=>gmdate('c'),'administrator'=>$user,'action'=>$current['action'],'scope'=>$current['scope'],'result'=>$result];
         $this->logger->info('Translation Manager targeted maintenance',$record);
         $audit=dirname($this->catalog->directory()).'/maintenance-audit.jsonl';
-        if(file_put_contents($audit,json_encode($record,JSON_THROW_ON_ERROR)."\n",FILE_APPEND|LOCK_EX)===false){throw new \RuntimeException('Maintenance effectuée ; journal fichier indisponible. Voir les logs Magento.');}chmod($audit,0600);
+        if(file_put_contents($audit,json_encode($record,JSON_THROW_ON_ERROR)."\n",FILE_APPEND|LOCK_EX)===false){throw new \RuntimeException('Maintenance done, but its log file could not be written. Check the Magento logs.');}chmod($audit,0600);
         $preview['type']='maintenance-done';$preview['result']=$result;
         $path=$this->planPath($p['preview_token']);$temp=$path.'.tmp';file_put_contents($temp,json_encode($preview,JSON_THROW_ON_ERROR));chmod($temp,0600);rename($temp,$path);
         return $result;

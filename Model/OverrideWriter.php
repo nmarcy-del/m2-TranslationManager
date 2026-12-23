@@ -26,7 +26,7 @@ class OverrideWriter implements \Del001\TranslationManager\Api\TranslationWriter
                     || !mb_check_encoding($phrase,'UTF-8') || ($value!==null && !mb_check_encoding($value,'UTF-8')) || !isset($c['revision'])) {
                     throw new \InvalidArgumentException('Invalid phrase, UTF-8, value or missing revision.');
                 }
-                if (!$this->storage->storable($phrase.$value)) { throw new \InvalidArgumentException('Caractère non pris en charge par la base de données de Magento (emoji) : '.mb_substr($phrase,0,80)); }
+                if (!$this->storage->storable($phrase.$value)) { throw new \InvalidArgumentException('Character not supported by the Magento database (emoji): '.mb_substr($phrase,0,80)); }
                 $hash=hash('sha256',$phrase);
                 if (isset($seen[$hash])) { throw new \InvalidArgumentException('Duplicate phrase in changes.'); } $seen[$hash]=true;
                 // Insert a tombstone before locking also serializes concurrent first writes.

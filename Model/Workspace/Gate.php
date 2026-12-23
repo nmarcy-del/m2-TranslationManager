@@ -9,7 +9,7 @@ class Gate
     public function run(callable $operation, int $wait=0)
     {
         if ($this->depth) { return $operation(); }
-        if (!$this->locks->lock('del001_tm_workspace_ops',$wait)) { throw new \DomainException('Une opération Translation Manager est en cours. Réessayez après sa fin ; aucune purge effectuée.'); }
+        if (!$this->locks->lock('del001_tm_workspace_ops',$wait)) { throw new \DomainException('Another Translation Manager operation is running. Try again when it is finished. Nothing was deleted.'); }
         $this->depth++;
         try { return $operation(); } finally { $this->depth--; $this->locks->unlock('del001_tm_workspace_ops'); }
     }

@@ -15,13 +15,13 @@ class CsvCodec
                 $r[0]=preg_replace('/^\xEF\xBB\xBF/','',(string)$r[0]);
                 if ($r===self::HEADER) { $enriched=true; continue; }
             }
-            if (count($r)!==($enriched?count(self::HEADER):2)) { throw new \InvalidArgumentException('Invalid column count at CSV record '.$line); }
+            if (count($r)!==($enriched?count(self::HEADER):2)) { throw new \InvalidArgumentException('Invalid column count at CSV record: '.$line); }
             [$key,$value]=$r;
-            if ($key==='' || strlen($key)>65535 || strlen($value)>65535 || !mb_check_encoding(implode('',$r),'UTF-8') || str_contains(implode('',$r),"\0")) { throw new \InvalidArgumentException('Invalid UTF-8/key/value at CSV record '.$line); }
+            if ($key==='' || strlen($key)>65535 || strlen($value)>65535 || !mb_check_encoding(implode('',$r),'UTF-8') || str_contains(implode('',$r),"\0")) { throw new \InvalidArgumentException('Invalid UTF-8, key or value at CSV record: '.$line); }
             $hash=hash('sha256',$key);
-            if (isset($seen[$hash])) { throw new \InvalidArgumentException('Duplicate key at CSV record '.$line.'. Use one resolved context.'); }
+            if (isset($seen[$hash])) { throw new \InvalidArgumentException('Duplicate key, use one resolved context. CSV record: '.$line); }
             $seen[$hash]=true;
-            if ($enriched && ($r[2]!==$scope->locale || (int)$r[3]!==$scope->storeId || (int)$r[4]!==$scope->themeId || $r[5]!==$scope->area)) { throw new \InvalidArgumentException('CSV scope differs from selected context at record '.$line); }
+            if ($enriched && ($r[2]!==$scope->locale || (int)$r[3]!==$scope->storeId || (int)$r[4]!==$scope->themeId || $r[5]!==$scope->area)) { throw new \InvalidArgumentException('CSV scope differs from the selected context at record: '.$line); }
             $rows[]=['phrase'=>$key,'value'=>$value];
         }
         if (!$rows) { throw new \InvalidArgumentException('Empty CSV.'); }

@@ -27,7 +27,7 @@ class Comparison
         foreach (['a' => $aRequest, 'b' => $bRequest] as $side => $selection) {
             $result = $this->reading->open($selection, $user);
             if (!is_string($result['token'] ?? null) || !preg_match(self::TOKEN_PATTERN, $result['token'])) {
-                throw new \DomainException('Index '.$side.' indisponible. Indexez explicitement ce contexte ou choisissez Direct.');
+                throw new \DomainException('Index unavailable, create it or use the direct read. Side: '.strtoupper($side));
             }
             $catalog = $this->catalog->read($result['token'], $user);
             $this->catalog->validate($catalog);
@@ -55,7 +55,7 @@ class Comparison
             'b' => $this->publicSide($sides['b']),
             'expires_in' => SnapshotLifecycle::TTL,
             'warnings' => $sides['a']['scope']['locale'] === $sides['b']['scope']['locale'] ? [] :
-                ['Locales différentes : une différence textuelle ne prouve pas une erreur de traduction.'],
+                ['Different locales. A difference in the text does not prove a translation error.'],
         ];
     }
 
@@ -85,7 +85,7 @@ class Comparison
                     throw new \DomainException('Comparison context changed.');
                 }
             } catch (\InvalidArgumentException|\DomainException $e) {
-                throw new \DomainException('Comparaison périmée côté '.strtoupper($side).'. Préparez-la à nouveau.', 0, $e);
+                throw new \DomainException('Comparison expired, prepare it again. Side: '.strtoupper($side), 0, $e);
             }
             $sides[$side] = ['data' => $data, 'binding' => $binding, 'context' => $context,
                 'overrides' => $overrides];
@@ -156,7 +156,7 @@ class Comparison
             $row[$side]['override_active'] = $over !== null && !(int)$over['is_deleted'];
             $row[$side]['override_revision'] = $over['revision'] ?? null;
             $row[$side]['sources'] = $native ? $this->catalog->sources($catalog, $native) : [];
-            $row[$side]['source_explanation'] = 'Sources observées ; priorité effective uniquement si indiquée par la collecte.';
+            $row[$side]['source_explanation'] = 'These are the observed sources; the actual priority is known only when the scan reports it.';
         }
         $this->recheckOverrides($sides);
         return $row;
@@ -168,7 +168,7 @@ class Comparison
         foreach (['a', 'b'] as $side) {
             if ($this->overrideDigest($this->catalog->overrides($sides[$side]['data'])) !==
                 $sides[$side]['binding']['override_digest']) {
-                throw new \DomainException('Comparaison périmée côté '.strtoupper($side).'. Une surcharge a changé.');
+                throw new \DomainException('Comparison expired, an override has changed. Side: '.strtoupper($side));
             }
         }
     }
@@ -179,7 +179,7 @@ class Comparison
         if (array_diff(array_keys($p), $valid) || !is_int($p['website_id'] ?? null) || ($p['website_id'] ?? 0) < 1 ||
             !is_int($p['store_id'] ?? null) || ($p['store_id'] ?? 0) < 1 ||
             !in_array($p['mode'] ?? null, ['direct', 'indexed'], true)) {
-            throw new \InvalidArgumentException('Website, Store View et mode Direct/Index explicites sont obligatoires.');
+            throw new \InvalidArgumentException('An explicit Website, Store View and read mode are required.');
         }
         foreach (['controller_module', 'index_module'] as $key) {
             if (isset($p[$key]) && (!is_string($p[$key]) || strlen($p[$key]) > 120)) {
@@ -317,7 +317,7 @@ class Comparison
             'kind' => $entry['kind'] ?? ($row['kind'] ?? 'absent'),
             'status' => $entry['status'] ?? 'absent',
             'primary_source' => $entry['primary_source'] ?? null,
-            'provenance_note' => 'Source observée ; la source gagnante n’est pas déduite sans preuve.',
+            'provenance_note' => 'Observed source; the winning source is not guessed without evidence.',
             '_source_text' => implode(' ', array_map(static fn($s) => implode(' ', [
                 (string)($s['path'] ?? ''), (string)($s['stage'] ?? ''),
                 (string)($s['category'] ?? ''), (string)($s['module'] ?? ''),

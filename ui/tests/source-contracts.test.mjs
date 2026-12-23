@@ -59,7 +59,7 @@ test('la source est choisie seule : index vérifié, sinon fichiers',()=>{
   for(const index of [{state:'absent'},{state:'obsolete',source_check:'metadata'},{state:'available',source_check:'legacy-unverified'},{state:'available',source_check:'unverified'}])
     assert.equal(readFrom(index),'direct');
   assert.match(main,/from==='auto'&&store\?readFrom\(await api<IndexInfo>\('indexState'/);
-  assert.doesNotMatch(main,/Source des données/);
+  assert.doesNotMatch(main,/Data source/);
   assert.match(reading,/this->expected\(\$c\)/);
   assert.match(read('Console/IndexCommand.php'),/this->reading->stampContext\(/);
 });
@@ -107,12 +107,12 @@ test('le frontend utilise les vrais parcours export et import avec aperçu',()=>
   for(const op of ['workspaceExportPreview','workspaceExport','workspaceUpload','workspaceImportPreview','workspaceImportPage','workspaceImport'])
     assert.ok(opNames.includes(op),op);
   assert.match(main,/preview_token/);
-  assert.match(main,/<option value="ignore">Ignorer cette colonne<\/option>/);
+  assert.match(main,/<option value="ignore">\{t\('Ignore this column'\)\}<\/option>/);
 });
 
 test('les états en cours et prêt utilisent les classes de sévérité Magento',()=>{
   const common=read('ui/src/common.tsx');
-  assert.match(main,/En cours/);
+  assert.match(main,/t\('Running'\)/);
   assert.match(common,/grid-severity-/);
   assert.match(common,/running:'minor'/);
   assert.match(common,/ready:'notice'/);

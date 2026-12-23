@@ -1,98 +1,100 @@
-# Rapport de tests V0.4.0
+# Test report V0.4.0
 
-Environnement, sauf mention contraire : Magento Open Source 2.4.8, PHP 8.4, MariaDB 11.4, sessions Redis, thème Luma, deux Store Views (en_US, fr_FR), 22/12/2026.
+Environment, unless stated otherwise: Magento Open Source 2.4.8, PHP 8.4, MariaDB 11.4, Redis sessions, Luma theme, two Store Views (en_US, fr_FR), 22 December 2026.
 
-| Contrôle | Résultat |
+| Check | Result |
 |---|---|
 | `setup:upgrade`, `setup:db:status`, `setup:di:compile` | PASS |
-| Services : comparaison directe et indexée, surcharge qui périme la session, job d'indexation, préférences | PASS |
-| HTTP admin : 2FA, menu, assets, comparaison, `form_key`, jetons, sauvegardes concurrentes, droits complet / lecture seule / aucun | PASS |
-| Navigateur (Chromium) : connexion, comparaison, détail, Échap, préférence gardée après rechargement, console sans erreur | PASS |
-| Export standard, enrichi, matriciel : fichier relu par le lecteur CSV de Magento, valeurs comparées à `Magento\Framework\Translate` | PASS ; 0 écart sans `js-translation.json` déployé, 4 sur 228 avec : textes JavaScript du module PayPal, absents de ce dictionnaire, exportés en anglais. Les 3 affichés par la recette viennent d'un écran d'administration |
-| Import : doublon, cellule vide, caractères spéciaux, aperçu périmé, suppression, rapport, droits | PASS |
-| Import visible sur la page d'accueil de la Store View visée seulement, puis retiré | PASS |
-| Aller-retour export → import dans les quatre variantes | PASS, rien à changer |
-| Assistants Exporter et Importer dans Chromium, téléchargements compris | PASS |
-| Dictionnaire JS en boutique (Chromium, Luma, 2 Store Views) : `$t`, `$.mage.__`, `_.i18n`, mini-panier, validation du formulaire de connexion | PASS, avec les surcharges puis après leur retrait |
-| Dictionnaire JS versionné : première visite, page suivante, visiteur qui revient, puis enregistrement d'une surcharge | PASS : lu dans le cache du navigateur, nouveau texte visible dès la page suivante |
-| `js-translation.json` généré à la demande avec des surcharges actives | PASS, aucune n'y figure |
-| `deploy:mode:set production` avec des surcharges actives, puis boutique et administration dans Chromium | PASS, aucune surcharge figée, console sans erreur |
-| `setup:static-content:deploy` (Luma, stratégies `quick`, `standard`, `compact`) | PASS si `js-translation.json` est supprimé avant ; sans la correction, la surcharge y est figée dans les trois cas |
-| 10 000 changements en un import | PASS : aperçu 0,2 s, application 13,4 s |
-| Cron Magento réel (`cron:install`, démon `cron`) : une indexation, un export, un import, sans lancement manuel | PASS : chaque tâche traitée au passage suivant (une minute au plus), export identique (sha256) à celui du worker manuel |
-| Commande invité en HTTP (Luma, fr_FR, surcharges actives) : page panier, totaux REST, commande, page de succès | PASS après correction ; avant, titres des totaux REST non surchargés |
-| E-mail de commande, envoyé par l'API REST puis renvoyé dans le contexte de l'administration | PASS après correction ; avant, aucune surcharge dans l'e-mail de l'API REST |
-| Même commande dans Chromium : bouton produit, mini-panier, panier, tunnel, champs vides, page de succès, e-mail | PASS, console sans erreur JavaScript ; une balise HTML dans la surcharge du bouton de commande s'affiche en texte |
-| Retour en 0.3.4 puis mise à jour en 0.4.0, avec surcharges, historique, index et rôle limité | PASS, données identiques à chaque étape ; index et surcharge créés en 0.3.4 conservés en 0.4.0 |
-| Même aller-retour en mode production (2.4.8, 23/12/2026), avec `setup:upgrade`, `setup:di:compile` et `setup:static-content:deploy` à chaque bascule | PASS après correction de la procédure : `setup:upgrade` vers la 0.4.0 échouait tant que les classes compilées de la 0.3.4 étaient en place. Refait sans la table des préférences, comme une première mise à jour : table créée, données identiques, fichiers statiques à jour, aucune surcharge figée, boutique et administration PASS |
-| Commande d'un client connecté, en HTTP : compte, panier, API `carts/mine`, succès, historique, détail, e-mails | PASS ; la même commande vue sur l'autre Store View n'a aucune surcharge |
-| E-mails de commande asynchrones : commandes FR et EN envoyées par la tâche cron de Magento, dans un même processus | PASS, surcharges en FR seulement, dans les deux ordres d'envoi ; tâche lancée directement, sans l'ordonnanceur |
-| E-mails de facture, d'expédition et d'avoir (2.4.8, commandes invité FR et EN) : création, commentaires, puis envoi par les tâches cron | PASS, surcharges en FR seulement ; pour les commentaires, seul le sujet surchargé est vérifié |
-| Vrai Varnish 7.7.3 devant la 2.4.8 (TLS nginx, Varnish, nginx, PHP) : édition, import, retrait, deux Store Views à la même adresse, dictionnaire JS | PASS : page recalculée puis servie par Varnish avec le bon texte, aucun mélange entre FR et EN, dictionnaire jamais gardé par Varnish. Administration, imports et commande d'un client connecté refaits à travers Varnish : PASS |
-| Interface refondue, dans Chromium sur la vraie page d'administration : tous les écrans, modification, brouillon protégé, historique, retrait, export, import, rapport, aperçu de maintenance | PASS, console sans erreur. Bundle servi par interception du navigateur |
-| Interface refondue et `Del001_AdminUiColorSwap` 2.0.2 (avec `Del001_Core`) installés ensemble : `setup:upgrade`, `setup:di:compile`, puis Chromium en palettes `legacy` bleue et `dark` : recherche, modification, brouillon protégé, retrait, restauration depuis l'historique, comparaison, export jusqu'à l'aperçu, import complet avec une ligne exclue, liste mise à jour à la fin de l'import, maintenance (sans suppression) | PASS, console sans erreur ; contraste d'au moins 4,5 mesuré en `dark` sur les six onglets |
-| Trois onglets et source automatique, dans Chromium, palettes `dark` et `legacy` : ancien index ignoré, index à jour utilisé, dictionnaire ajouté après l'indexation repéré et lu, retour à l'index une fois retiré, limite de module affichée puis retirée, comparateur avec une source par côté, aperçu d'export depuis l'index ; index créé en ligne de commande reconnu, avec les mêmes 4 523 empreintes que celui de l'écran | PASS. Import, rapport, export filtré, indexation depuis l'écran, index devenu obsolète liste ouverte (relecture automatique) et vue de toutes les Store Views : PASS. Sous 1024 px, l'administration Magento défile horizontalement ; volet utilisable. Message de retrait corrigé ensuite, non revu à l'écran |
-| Couleurs : natif, `dark`, `green`, `nord-snow-blue`, `native-extended-blue`, avec le CSS produit par `Del001_AdminUiColorSwap` 2.0.2 | PASS, contraste d'au moins 4,5 mesuré sur tous les textes actifs, sauf le bouton principal orange natif de Magento (3,66). CSS injecté, module non installé pour cet essai |
-| 10 appels `jobs` pendant 2 lectures directes | PASS (6 erreurs 500 avant correction) |
-| Ancien et nouveau détail sur 20 clés réelles | PASS, 0 écart |
-| Droits partiels dans Chromium, rôles « view », « view, import » et « view, export » : onglets et boutons limités aux droits du rôle, traduction en lecture seule, et refus 403 du serveur pour les actions non permises (modification, import, export, index, maintenance) | PASS |
-| Cases à cocher de la liste, dans Chromium : présentes avec le droit d'export, absentes sans, menu « Colonnes » inchangé | PASS |
-| Retrait d'une surcharge à l'écran : message « Surcharge retirée », traduction d'origine de retour dans la liste | PASS |
-| `node --test ui/tests/*.mjs` | PASS, 47/47 |
+| Services: direct and indexed comparison, override that expires the session, indexing job, preferences | PASS |
+| Admin HTTP: 2FA, menu, assets, comparison, `form_key`, tokens, concurrent saves, full / read-only / no permissions | PASS |
+| Browser (Chromium): login, comparison, detail, Escape, preference kept after reload, console without errors | PASS |
+| Standard, enriched and matrix export: file read back by Magento's CSV reader, values compared with `Magento\Framework\Translate` | PASS; 0 differences without a deployed `js-translation.json`, 4 out of 228 with it: JavaScript texts of the PayPal module, missing from that dictionary, exported in English. The 3 shown by the test come from an admin screen |
+| Import: duplicate, empty cell, special characters, outdated preview, deletion, report, permissions | PASS |
+| Import visible on the home page of the target Store View only, then removed | PASS |
+| Export → import round trip in the four variants | PASS, nothing to change |
+| Export and Import wizards in Chromium, downloads included | PASS |
+| JS dictionary in the store (Chromium, Luma, 2 Store Views): `$t`, `$.mage.__`, `_.i18n`, mini-cart, login form validation | PASS, with the overrides and after their removal |
+| Versioned JS dictionary: first visit, next page, returning visitor, then saving an override | PASS: read from the browser cache, new text visible from the next page |
+| `js-translation.json` generated on demand with active overrides | PASS, it contains none of them |
+| `deploy:mode:set production` with active overrides, then store and admin panel in Chromium | PASS, no frozen override, console without errors |
+| `setup:static-content:deploy` (Luma, `quick`, `standard`, `compact` strategies) | PASS if `js-translation.json` is deleted first; without the fix, the override is frozen in it in all three cases |
+| 10,000 changes in one import | PASS: preview 0.2 s, application 13.4 s |
+| Real Magento cron (`cron:install`, `cron` daemon): one indexing run, one export, one import, without a manual start | PASS: each task processed at the next run (one minute at most), export identical (sha256) to that of the manual worker |
+| Guest order over HTTP (Luma, fr_FR, active overrides): cart page, REST totals, order, success page | PASS after a fix; before, REST totals titles not overridden |
+| Order email, sent by the REST API then sent again from the admin context | PASS after a fix; before, no override in the REST API email |
+| Same order in Chromium: product button, mini-cart, cart, checkout, empty fields, success page, email | PASS, console without JavaScript errors; an HTML tag in the override of the order button is displayed as text |
+| Back to 0.3.4, then update to 0.4.0, with overrides, history, index and restricted role | PASS, identical data at each step; index and override created in 0.3.4 kept in 0.4.0 |
+| Same round trip in production mode (2.4.8, 23 December 2026), with `setup:upgrade`, `setup:di:compile` and `setup:static-content:deploy` at each switch | PASS after correcting the procedure: `setup:upgrade` to 0.4.0 failed as long as the compiled classes of 0.3.4 were in place. Repeated without the preferences table, as in a first update: table created, identical data, static files up to date, no frozen override, store and admin panel PASS |
+| Order by a logged-in customer, over HTTP: account, cart, `carts/mine` API, success, history, detail, emails | PASS; the same order seen on the other Store View has no override |
+| Asynchronous order emails: FR and EN orders sent by Magento's cron job, in a single process | PASS, overrides in FR only, in both sending orders; job started directly, without the scheduler |
+| Invoice, shipment and credit memo emails (2.4.8, FR and EN guest orders): creation, comments, then sending by the cron jobs | PASS, overrides in FR only; for the comments, only the overridden subject is checked |
+| Real Varnish 7.7.3 in front of 2.4.8 (TLS nginx, Varnish, nginx, PHP): edit, import, removal, two Store Views at the same address, JS dictionary | PASS: page computed again then served by Varnish with the right text, no mix between FR and EN, dictionary never kept by Varnish. Admin panel, imports and order by a logged-in customer repeated through Varnish: PASS |
+| Redesigned interface, in Chromium on the real admin page: all screens, editing, protected draft, history, removal, export, import, report, maintenance preview | PASS, console without errors. Bundle served by browser interception |
+| Redesigned interface and `Del001_AdminUiColorSwap` 2.0.2 (with `Del001_Core`) installed together: `setup:upgrade`, `setup:di:compile`, then Chromium with the blue `legacy` and `dark` palettes: search, editing, protected draft, removal, restoration from the history, comparison, export up to the preview, full import with one excluded row, list updated at the end of the import, maintenance (without deletion) | PASS, console without errors; contrast of at least 4.5 measured in `dark` on the six tabs |
+| Three tabs and automatic source, in Chromium, `dark` and `legacy` palettes: old index ignored, up-to-date index used, dictionary added after indexing detected and read, back to the index once it is removed, module limit shown then removed, comparison with one source per side, export preview from the index; index created from the command line recognised, with the same 4,523 fingerprints as the one from the screen | PASS. Import, report, filtered export, indexing from the screen, index that became obsolete while the list was open (automatic new read) and view of all Store Views: PASS. Below 1024 px, the Magento admin panel scrolls horizontally; panel usable. Removal message corrected afterwards |
+| Colours: native, `dark`, `green`, `nord-snow-blue`, `native-extended-blue`, with the CSS produced by `Del001_AdminUiColorSwap` 2.0.2 | PASS, contrast of at least 4.5 measured on all active texts, except Magento's native orange primary button (3.66). CSS injected, module not installed for this test |
+| 10 `jobs` calls during 2 direct reads | PASS (6 errors 500 before the fix) |
+| Old and new detail on 20 real keys | PASS, 0 differences |
+| Partial permissions in Chromium, roles "view", "view, import" and "view, export": tabs and buttons limited to the permissions of the role, translation read only, and 403 refusal by the server for actions not allowed (edit, import, export, index, maintenance) | PASS |
+| Checkboxes of the list, in Chromium: present with the export permission, absent without it, "Columns" menu unchanged | PASS |
+| Removing an override on the screen: "Override removed" message, original translation back in the list | PASS |
+| Interface in English (`en_US` account) and in French (`fr_FR` account), in Chromium on 2.4.8, 23 December 2026: list, override saved then removed, CSV tab, task history, comparison. In English, also the import check and the export preview | PASS, console without errors |
+| `node --test ui/tests/*.mjs` | PASS, 53/53 |
 | `php qa/regressions_v040.php`, `php qa/snapshots_v040.php` | PASS |
 
-## Versions de Magento (22/12/2026)
+## Magento versions (22 December 2026)
 
-Mêmes recettes sur quatre instances Open Source, mode `default`, thème Luma, sessions Redis. Les trois autres instances ont ensuite été remises dans leur état d'avant.
+Same tests on four Open Source instances, `default` mode, Luma theme, Redis sessions. The three other instances were then restored to their previous state. These runs predate the translation of the interface.
 
-| Contrôle | 2.4.6, PHP 8.2, MariaDB 10.6 | 2.4.7, PHP 8.3, MariaDB 10.6 | 2.4.8, PHP 8.4, MariaDB 11.4 | 2.4.9, PHP 8.5, MariaDB 11.8 |
+| Check | 2.4.6, PHP 8.2, MariaDB 10.6 | 2.4.7, PHP 8.3, MariaDB 10.6 | 2.4.8, PHP 8.4, MariaDB 11.4 | 2.4.9, PHP 8.5, MariaDB 11.8 |
 |---|---|---|---|---|
 | `setup:upgrade`, `setup:db:status`, `setup:di:compile` | PASS | PASS | PASS | PASS |
-| Services : comparaison, index, préférences | PASS | PASS | PASS | PASS |
-| HTTP admin : 2FA, droits, `form_key`, jetons | PASS | PASS | PASS | PASS |
-| Import et export | PASS | PASS | PASS | PASS |
-| Commandes invité, client et e-mails asynchrones | PASS | PASS | PASS | PASS |
-| Chromium, boutique : dictionnaire JS sur deux Store Views | PASS | PASS | PASS | PASS |
-| Chromium, administration : liste, surcharge posée puis retirée, onglets, comparaison | PASS | PASS | PASS | PASS |
-| Emoji | refusé | refusé | refusé | accepté, relu à l'identique |
+| Services: comparison, index, preferences | PASS | PASS | PASS | PASS |
+| Admin HTTP: 2FA, permissions, `form_key`, tokens | PASS | PASS | PASS | PASS |
+| Import and export | PASS | PASS | PASS | PASS |
+| Guest and customer orders, asynchronous emails | PASS | PASS | PASS | PASS |
+| Chromium, store: JS dictionary on two Store Views | PASS | PASS | PASS | PASS |
+| Chromium, admin panel: list, override saved then removed, tabs, comparison | PASS | PASS | PASS | PASS |
+| Emoji | refused | refused | refused | accepted, read back identically |
 
-- **Emoji** : sur ces instances, connexion et tables sont en `utf8mb4` en 2.4.9 ; en 2.4.8, seules les tables le sont ; en 2.4.6 et 2.4.7, ni l'une ni les autres. Avec la connexion seule en `utf8mb4` (essayé en 2.4.7), l'emoji devenait `?` ; le module vérifie maintenant aussi la table.
-- **E-mails en 2.4.6** : l'émulation de boutique n'y active pas elle-même les traductions, contrairement aux versions suivantes. Les pages, l'API et le cron de Magento s'en chargent. Un script PHP autonome qui envoie un e-mail doit le faire (`Area::PART_TRANSLATE`), sinon il part sans aucune traduction, même native.
+- **Emoji**: on these instances, connection and tables are in `utf8mb4` in 2.4.9; in 2.4.8, only the tables are; in 2.4.6 and 2.4.7, neither. With only the connection in `utf8mb4` (tried in 2.4.7), the emoji became `?`; the module now also checks the table.
+- **Emails in 2.4.6**: store emulation does not load the translations by itself there, unlike later versions. Magento's pages, API and cron take care of it. A standalone PHP script that sends an email must do it (`Area::PART_TRANSLATE`), otherwise the email leaves without any translation, native ones included.
 
-## Temps de la comparaison (CLI, avant optimisation du détail)
+## Comparison times (CLI, before the detail optimisation)
 
-| Clés par côté | Page | Détail | Mémoire max | JSON par côté |
+| Keys per side | Page | Detail | Peak memory | JSON per side |
 |---|---|---|---|---|
-| 1 000 | 0,24 s | 0,23 s | — | — |
-| 10 000 | 1,51 s | 1,25 s | 368 Mio | 18 Mio |
-| 25 000 | 4,06 s | 2,92 s | 630 Mio | 29 Mio |
-| 50 000 | 7,53 s | 6,47 s | 1 092 Mio | 48 Mio |
+| 1,000 | 0.24 s | 0.23 s | — | — |
+| 10,000 | 1.51 s | 1.25 s | 368 MiB | 18 MiB |
+| 25,000 | 4.06 s | 2.92 s | 630 MiB | 29 MiB |
+| 50,000 | 7.53 s | 6.47 s | 1,092 MiB | 48 MiB |
 
-La Store View réelle testée compte environ 10 000 clés. Les paliers supérieurs répliquent ce catalogue.
+The real Store View tested has about 10,000 keys. The higher levels replicate this catalogue.
 
-## Stockage temporaire (vue réelle d'environ 10 000 clés)
+## Temporary storage (real view of about 10,000 keys)
 
-| | Avant | Après compression |
+| | Before | After compression |
 |---|---|---|
-| Taille d'un instantané | 18,2 Mio | 5,1 Mio |
-| Instantanés dans le quota | 14 | environ 50 |
-| Écriture avec 12 instantanés présents | 4,33 s | 0,88 s |
-| Écriture avec 40 instantanés présents | impossible | 1,38 s |
-| Lecture | 0,14 s | 0,24 s |
+| Size of a snapshot | 18.2 MiB | 5.1 MiB |
+| Snapshots within the quota | 14 | about 50 |
+| Write with 12 snapshots present | 4.33 s | 0.88 s |
+| Write with 40 snapshots present | impossible | 1.38 s |
+| Read | 0.14 s | 0.24 s |
 
-## Limites connues
+## Known limits
 
-- **Quota temporaire** : 256 Mio partagés par tous les administrateurs, conservés une heure. À 5,1 Mio par vue, environ 50 lectures directes ou 25 comparaisons dans l'heure le remplissent ; les suivantes reçoivent un 409.
-- Au-delà de 25 000 clés par côté, prévoir plus de 756 Mio de `memory_limit` PHP.
-- Import limité à 10 000 lignes : un export matriciel de plusieurs Store Views peut dépasser (10 025 clés ici) et doit être découpé.
-- L'en-tête `locale@store_code` d'un matriciel multistore n'est pas associé à une locale : l'écran affiche « Invalid locale column mapping » tant que la colonne n'est pas choisie à la main.
-- Le dictionnaire JS reste un script bloquant : une requête PHP (50 à 70 ms côté serveur sur cette instance) à la première visite, puis après chaque changement de surcharge. Côté administration, il n'est pas mis en cache.
-- Varnish : chaque enregistrement ou import vide toutes les pages de Varnish, pas seulement celles qui contiennent le texte. Vérifié avec un seul serveur Varnish et la VCL de docker-magento, dérivée de celle de Magento.
-- Stratégie de traduction JS « embedded » de Magento (`dev/js/translate_strategy`, « dictionary » par défaut) : non testée. À la lecture du code, les textes sont écrits dans les fichiers JS au déploiement, donc une surcharge y serait figée.
-- La validation de formulaire de Magento affiche les messages comme du HTML : une balise dans une surcharge JS y est interprétée. Le mini-panier l'affiche en texte.
-- Sélecteur de langue avec le cache de page intégré : si une page est déjà en cache, elle reste dans la langue précédente. Le module n'est pas en cause : même résultat avec le module désactivé.
-- Cron Magento : une tâche à la fois, en mode `default`. Les volumes et les autres recettes sont passés par `bin/magento del001:translation:jobs`.
+- **Temporary quota**: 256 MiB shared by all administrators, kept for one hour. At 5.1 MiB per view, about 50 direct reads or 25 comparisons within the hour fill it; the next ones receive a 409.
+- Above 25,000 keys per side, plan for more than 756 MiB of PHP `memory_limit`.
+- Import limited to 10,000 rows: a matrix export of several Store Views may exceed it (10,025 keys here) and must be split.
+- The `locale@store_code` header of a multistore matrix is not associated with a locale: the screen shows "Invalid locale column mapping" until the column is chosen by hand.
+- The interface is translated for the exact locale of the account only: `fr_CH` or `fr_BE` gets English without a dedicated file in `i18n/`.
+- The JS dictionary remains a blocking script: one PHP request (50 to 70 ms on the server on this instance) at the first visit, then after each override change. In the admin panel, it is not cached.
+- Varnish: each save or import clears all the pages of Varnish, not only those that contain the text. Verified with a single Varnish server and the VCL of docker-magento, derived from Magento's.
+- Magento's "embedded" JS translation strategy (`dev/js/translate_strategy`, "dictionary" by default): not tested. From reading the code, the texts are written into the JS files at deployment, so an override would be frozen there.
+- Magento's form validation displays messages as HTML: a tag in a JS override is interpreted there. The mini-cart displays it as text.
+- Language switcher with the built-in page cache: if a page is already cached, it stays in the previous language. The module is not the cause: same result with the module disabled.
+- Magento cron: one task at a time, in `default` mode. The volumes and the other tests went through `bin/magento del001:translation:jobs`.
 
-## Non testé
+## Not tested
 
-Interface refondue : Firefox et Safari, lecteur d'écran, rôles « edit », « index » ou « maintenance » isolés. Magento 2.4.5, Adobe Commerce, PHP 8.1 ; mode production, vrai passage du cron et volumes ailleurs que sur la 2.4.8 ; rendu dans un navigateur pour un client connecté, API SOAP et GraphQL (sans surcharges) ; CSP en mode bloquant ; sessions en fichiers ou en base.
+Redesigned interface: Firefox and Safari, screen reader, "edit", "index" or "maintenance" roles on their own. Translated interface on Magento 2.4.6, 2.4.7 and 2.4.9. Magento 2.4.5, Adobe Commerce, PHP 8.1; production mode, real cron run and volumes on versions other than 2.4.8; browser rendering for a logged-in customer, SOAP and GraphQL APIs (without overrides); CSP in blocking mode; sessions in files or in the database.
