@@ -19,7 +19,7 @@ An override belongs to one Store View, with its language and its theme. When the
 - A banner in the **Translations** tab gives the number of these overrides, for all the Store Views, and opens their list (Store View, language, theme, original text, translation).
 - Read only: nothing is moved or deleted, and no email is sent.
 - No change to the database (`Model/Workspace/Dormant.php`).
-- Checked on Magento 2.4.8 in `default` mode: old theme, other language, deleted Store View, Admin panel, 25 rows per page, screen in English and French in Chromium.
+- Checked on Magento 2.4.6 to 2.4.9, in `default` and production mode: [test report](TEST_REPORT.md).
 
 ## License
 
@@ -28,7 +28,7 @@ The module moves from MIT with Commons Clause to **GPL-3.0-only**, like Del001 C
 ## Updating from 0.4.0
 
 1. Back up the database and the module code, and enable maintenance mode.
-2. Install Core in `app/code/Del001/Core`, then replace the whole `app/code/Del001/TranslationManager` folder. Do not deploy `qa/`.
+2. Install Core in `app/code/Del001/Core`, unless `bin/magento module:status Del001_Core` already finds it (another Del001 module or Composer may have installed it: a second copy stops Magento). Then replace the whole `app/code/Del001/TranslationManager` folder. Do not deploy `qa/`.
 3. Run:
 
    ```bash
@@ -36,9 +36,12 @@ The module moves from MIT with Commons Clause to **GPL-3.0-only**, like Del001 C
    php bin/magento module:enable Del001_Core
    php bin/magento setup:upgrade
    php bin/magento setup:di:compile
+   # production mode only
+   find pub/static -name js-translation.json -delete
+   php bin/magento setup:static-content:deploy <locales>
    php bin/magento cache:flush
    ```
 
 4. Disable maintenance mode, then open Del001 > Translation Manager. The roles do not need to be saved again.
 
-Apart from this permission, no change to the database. The overrides and the static files do not change.
+Apart from this permission, no change to the database. The overrides do not change. The interface files do, and `setup:upgrade` empties `pub/static`: in production mode, the store and the admin panel have no styles or scripts until the static files are deployed again.

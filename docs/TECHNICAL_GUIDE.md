@@ -16,7 +16,7 @@ Installing, operating and developing `Del001_TranslationManager` 0.5.0. How to u
 
 Requirements declared in `composer.json`: [Del001 Core](https://github.com/nmarcy-del/m2-modules-core) 1.x (`Del001_Core`, shared menu and configuration tab), PHP 8.1 to 8.5, `ext-zlib`, `magento/framework` ≥ 103.0.6 and < 103.0.10. Tested versions: Magento 2.4.6 (PHP 8.2), 2.4.7 (PHP 8.3), 2.4.8 (PHP 8.4) and 2.4.9 (PHP 8.5); PHP 8.1 has not been tested.
 
-Without Composer, copy Core to `app/code/Del001/Core` first. Then copy the module to `app/code/Del001/TranslationManager`, **without `qa/`**: `setup:di:compile` fails on that folder. `git archive` already excludes it. The compiled interface is provided, Node is not needed on the server.
+Without Composer, copy Core to `app/code/Del001/Core` first, unless `bin/magento module:status Del001_Core` already finds it: a second copy stops Magento. Then copy the module to `app/code/Del001/TranslationManager`, **without `qa/`**: `setup:di:compile` fails on that folder. `git archive` already excludes it. The compiled interface is provided, Node is not needed on the server.
 
 ```bash
 bin/magento module:enable Del001_Core Del001_TranslationManager
@@ -158,7 +158,7 @@ The temporary quota amounts to about fifty direct reads or 25 comparisons per ho
 
 The text search only finds strings written out in `__()`, `Phrase`, `$t`, `translate`, `i18n:` and `data-bind`. A text assembled by code does not appear, unless it is listed in a CSV. It can still be overridden by an import, with its exact key.
 
-Measurements, known limits and what has not been tested: [v040/TEST_REPORT.md](v040/TEST_REPORT.md).
+Measurements, known limits and what has not been tested: [v050/TEST_REPORT.md](v050/TEST_REPORT.md) and [v040/TEST_REPORT.md](v040/TEST_REPORT.md).
 
 ## Troubleshooting
 

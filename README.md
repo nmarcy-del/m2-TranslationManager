@@ -33,7 +33,7 @@ The interface is in English and French, and follows the language of the admin ac
 | 2.4.8 | 8.4 |
 | 2.4.9 | 8.5 |
 
-Tested with the Luma theme. Hyvä and Adobe Commerce are not tested. Results and limits: [test report](docs/v040/TEST_REPORT.md).
+Tested with the Luma theme. Hyvä and Adobe Commerce are not tested. Results and limits: [0.5.0 test report](docs/v050/TEST_REPORT.md), [0.4.0 test report](docs/v040/TEST_REPORT.md).
 
 ## Installation
 
@@ -64,7 +64,7 @@ The Magento cron must be running: it processes imports, exports and indexes. The
 | Fix, import or export texts | [User guide](docs/USER_GUIDE.md) |
 | Install, operate, troubleshoot or develop | [Technical guide](docs/TECHNICAL_GUIDE.md) |
 | Update or roll back | [Update and rollback](docs/v040/UPDATE_ROLLBACK.md) |
-| Know what changed, what is tested and what is not | [Changes since 0.4.0](docs/v050/CHANGES.md), [changes in 0.4.0](docs/v040/CHANGES.md), [test report](docs/v040/TEST_REPORT.md) |
+| Know what changed, what is tested and what is not | [Changes since 0.4.0](docs/v050/CHANGES.md), [changes in 0.4.0](docs/v040/CHANGES.md), test reports [0.5.0](docs/v050/TEST_REPORT.md) and [0.4.0](docs/v040/TEST_REPORT.md) |
 | Call the export over HTTP | [Export contract](docs/v034/API_EXPORT.md) |
 
 The other documents in `docs/v031/` to `docs/v034/` and `docs/v040/LOT_*` are historical, and `docs/JOURNAL_REPRISE.md` is the maintainers' work log. They are in French.
