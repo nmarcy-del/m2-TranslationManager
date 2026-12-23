@@ -24,6 +24,7 @@
 - Sélecteur de langue qui reste sur l'ancienne langue avec le cache de page intégré : même résultat module désactivé, donc hors module.
 - Commande d'un client connecté en HTTP : PASS. Recette : `recette_commande.php client` (sans `client` : invité).
 - E-mails de commande asynchrones, FR et EN dans le même processus : PASS. Recette : `recette_commande.php async`.
+- E-mails de facture, d'expédition, d'avoir et de commentaire : PASS sur la 2.4.8. Recette : `recette_emails.php [async]`.
 - Interface d'administration refondue avec les classes Magento, compatible avec le module couleur : PASS dans Chromium avec cinq palettes. Installée sur l'instance avec `Del001_Core` et `Del001_AdminUiColorSwap`. Ne pas copier `qa/` dans `app/code` : `setup:di:compile` échoue dessus (`git archive` l'exclut). Détail dans `docs/v040/CHANGES.md`.
 - Suite du lot 1 : bandeau « sources communes, pas les surcharges » dans la vue de toutes les Store Views, bouton d'index masqué dans cette vue, message de retrait corrigé. Bundle installé sur l'instance. Import, export et index périmé testés : PASS.
 - Simplification de l'interface (lot 1) : trois onglets, source automatique, limite de module visible. PASS dans Chromium. Proposés ensuite, non validés : édition de plusieurs Store Views, export sur une page, alerte sur les surcharges dormantes, suppressions.
@@ -34,11 +35,11 @@
 - Démo nettoyée sur la 2.4.8 (compte, rôle, surcharges, tâches et historique de recette).
 - Compatibilité 2.4.6, 2.4.7, 2.4.8 et 2.4.9 : toutes les recettes et Chromium PASS. Tableau dans `docs/v040/TEST_REPORT.md`. Un défaut trouvé et corrigé : le contrôle des emojis ne regardait que la connexion, pas la table (`Model/ResourceModel/Storage.php`).
 
-**Prochaine étape** : à choisir par Nathan, par exemple la suite proposée de la simplification de l'interface.
+**Prochaine étape** : vrai Varnish devant la 2.4.8, demandé par Nathan (image `markoshust/magento-varnish:7.7-0` à télécharger avec son accord ; modèles dans `template/varnish/` de l'instance). Ensuite, proposés : Hyvä ou un autre thème, puis mise à jour et retour arrière en mode production.
 
 **Piège** : la première visite de la boutique génère `js-translation.json` et rend l'index périmé, ce qui est normal.
 
-**Non testé** : droits `edit`, `index` ou `maintenance` isolés, stratégie JS « embedded », vrai Varnish, client connecté dans un navigateur, e-mails de facture, d'expédition et d'avoir, GraphQL et SOAP (sans surcharges), Magento 2.4.5, PHP 8.1, mode production ailleurs que sur la 2.4.8, mise à jour et retour arrière en mode production.
+**Non testé** : droits `edit`, `index` ou `maintenance` isolés, stratégie JS « embedded », vrai Varnish, client connecté dans un navigateur, GraphQL et SOAP (sans surcharges), Magento 2.4.5, PHP 8.1, mode production ailleurs que sur la 2.4.8, mise à jour et retour arrière en mode production.
 
 **Reporté** : rapport CSV comparatif ; association des colonnes `locale@store_code` (recompilation de l'UI) ; réutiliser un instantané encore valide si le quota gêne (environ 50 lectures directes par heure).
 
