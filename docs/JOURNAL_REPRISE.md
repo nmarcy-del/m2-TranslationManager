@@ -11,10 +11,10 @@
 - Interface d'administration : classes natives de Magento d'abord. Aucune couleur en dur ; à défaut de classe, `var(--del001-<jeton>, <valeur native>)` (vérifié par les tests Node). Éléments communs dans `ui/src/common.tsx`.
 - Instance de test : `~/projects/magento-compat/magento-248` (`magento248.test`). Le profil 248 de `magento-test-lab` pointe vers une instance qui n'a plus ni conteneur ni volume.
 
-## État évolutif (22/12/2026)
+## État évolutif (23/12/2026)
 
 **Fait**
-- V0.4.0 installée et testée sur Magento 2.4.8. Défauts corrigés et résultats : `docs/v040/CHANGES.md`, `docs/v040/TEST_REPORT.md`. Commité sur `develop`. Dépôt GitHub public ; Nathan pousse lui-même avec sa clé (GitHub refuse celle de Bis).
+- V0.4.0 installée et testée sur Magento 2.4.8. Défauts corrigés et résultats : `docs/v040/CHANGES.md`, `docs/v040/TEST_REPORT.md`. Commité sur `develop`. Dépôt GitHub public ; Nathan pousse lui-même avec sa clé (GitHub refuse celle de Bis), depuis son terminal : lancé dans Claude Code, le push a échoué, agent SSH vide.
 - Testés : comparaison, import et export de bout en bout, dictionnaire JS en boutique, mode production et déploiement statique.
 - URL versionnée du dictionnaire JS, gardé en cache par le navigateur. Tests du dépôt, Chromium et recettes services et import/export : PASS.
 - Cron Magento réel : indexation, export et import traités par `del001_tm_jobs` sans lancement manuel, PASS. Recette : `recette_transferts.php taches cron` (sans `cron` : worker manuel).
@@ -36,7 +36,7 @@
 - Démo nettoyée sur la 2.4.8 (compte, rôle, surcharges, tâches et historique de recette).
 - Compatibilité 2.4.6, 2.4.7, 2.4.8 et 2.4.9 : toutes les recettes et Chromium PASS. Tableau dans `docs/v040/TEST_REPORT.md`. Un défaut trouvé et corrigé : le contrôle des emojis ne regardait que la connexion, pas la table (`Model/ResourceModel/Storage.php`).
 
-**Prochaine étape** : à choisir par Nathan. Proposés : Hyvä ou un autre thème, puis mise à jour et retour arrière en mode production.
+**Prochaine étape** : à confirmer par Nathan. Conseillé : refaire l'aller-retour 0.4.0 → 0.3.4 → 0.4.0 en mode production sur la 2.4.8, avec `setup:di:compile` et `setup:static-content:deploy`, à partir des scripts de `backups/tm040-scripts/maj/`. Ensuite Hyvä, ou avant si des boutiques visées l'utilisent.
 
 **Piège** : la première visite de la boutique génère `js-translation.json` et rend l'index périmé, ce qui est normal.
 
