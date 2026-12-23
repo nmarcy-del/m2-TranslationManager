@@ -21,6 +21,10 @@ An override belongs to one Store View, with its language and its theme. When the
 - No change to the database (`Model/Workspace/Dormant.php`).
 - Checked on Magento 2.4.8 in `default` mode: old theme, other language, deleted Store View, Admin panel, 25 rows per page, screen in English and French in Chromium.
 
+## License
+
+The module moves from MIT with Commons Clause to **GPL-3.0-only**, like Del001 Core, which it now requires. Selling it is no longer forbidden, but any distributed copy must stay under the GPL with its source code. Version 0.4.0 keeps its original license.
+
 ## Updating from 0.4.0
 
 1. Back up the database and the module code, and enable maintenance mode.

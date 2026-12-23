@@ -5,7 +5,7 @@
 - Module `Del001_TranslationManager`, dépôt GitHub `nmarcy-del/m2-TranslationManager`, branche de travail `develop`.
 - Tout changement sous `ui/` impose de recompiler le bundle et de mettre à jour `docs/v040/BUILD_PROVENANCE.json` (vérifié par les tests Node).
 - `MANIFEST.sha256` liste les fichiers du paquet : le régénérer après chaque modification.
-- Licence : MIT + Commons Clause (décision de Nathan, 22/12/2026). Usage en boutique permis, revente interdite.
+- Licence : GPL-3.0-only comme Core, à partir de la 0.5.0 (décision de Nathan, 23/12/2026). La 0.4.0 publiée reste en MIT + Commons Clause.
 - Pas de dossier `tests/` à la racine (interdit par un test) : les tests PHP vont dans `qa/`.
 - `scripts/build_release_v040.py`, `tests/comparison_contract.php` et l'ancien `qa/`, cités par les documents historiques, ne sont pas dans le dépôt.
 - Interface d'administration : classes natives de Magento d'abord. Aucune couleur en dur ; à défaut de classe, `var(--del001-<jeton>, <valeur native>)` (vérifié par les tests Node). Éléments communs dans `ui/src/common.tsx`.

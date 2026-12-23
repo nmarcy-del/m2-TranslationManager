@@ -83,6 +83,6 @@ If this module saves you time, you can support its development with a coffee. Th
 
 ## License
 
-Copyright © nmarcy-del001. The module is under the [MIT license with Commons Clause](LICENSE): you may use, modify and share it freely, including for a commercial store, as long as you keep the author's notice and the license. You may not sell the module, or a service whose value comes mainly from it. The source code is therefore available, but this is not an open source license as defined by the OSI.
+Copyright © 2026 nmarcy-del001. From version 0.5.0, the module is under the [GNU General Public License, version 3 only](LICENSE), like Del001 Core: you may use, modify, share and sell it. If you distribute it, modified or not, you must do so under the same license and provide the source code. Version 0.4.0 remains under the license it was published with (MIT with Commons Clause).
 
 The third-party components of the bundle keep their own licenses: see [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
