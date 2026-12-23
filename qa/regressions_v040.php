@@ -21,7 +21,7 @@ $check('menu entries found', (bool)$adds);
 foreach ($adds as $add) {
     $parent = (string)$add['parent'];
     $resource = (string)$add['resource'];
-    if (!str_starts_with($parent, 'Magento_')) { continue; }
+    $check("menu entry {$add['id']} is in the shared Del001 menu", $parent === 'Del001_Core::del001');
     $check("ACL $resource is below $parent",
         $acl->query("//resource[@id='$parent']//resource[@id='$resource']")->length === 1);
 }

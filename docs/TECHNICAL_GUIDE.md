@@ -14,12 +14,12 @@ Installing, operating and developing `Del001_TranslationManager` 0.4.0. How to u
 
 ## Install and update
 
-Requirements declared in `composer.json`: PHP 8.1 to 8.5, `ext-zlib`, `magento/framework` ≥ 103.0.6 and < 103.0.10. Tested versions: Magento 2.4.6 (PHP 8.2), 2.4.7 (PHP 8.3), 2.4.8 (PHP 8.4) and 2.4.9 (PHP 8.5); PHP 8.1 has not been tested.
+Requirements declared in `composer.json`: [Del001 Core](https://github.com/nmarcy-del/m2-modules-core) 1.x (`Del001_Core`, shared menu and configuration tab), PHP 8.1 to 8.5, `ext-zlib`, `magento/framework` ≥ 103.0.6 and < 103.0.10. Tested versions: Magento 2.4.6 (PHP 8.2), 2.4.7 (PHP 8.3), 2.4.8 (PHP 8.4) and 2.4.9 (PHP 8.5); PHP 8.1 has not been tested.
 
-Copy the module to `app/code/Del001/TranslationManager`, **without `qa/`**: `setup:di:compile` fails on that folder. `git archive` already excludes it. The compiled interface is provided, Node is not needed on the server.
+Without Composer, copy Core to `app/code/Del001/Core` first. Then copy the module to `app/code/Del001/TranslationManager`, **without `qa/`**: `setup:di:compile` fails on that folder. `git archive` already excludes it. The compiled interface is provided, Node is not needed on the server.
 
 ```bash
-bin/magento module:enable Del001_TranslationManager
+bin/magento module:enable Del001_Core Del001_TranslationManager
 bin/magento setup:upgrade
 bin/magento setup:di:compile
 bin/magento setup:static-content:deploy <locales>   # production mode
@@ -28,17 +28,17 @@ bin/magento cache:flush
 
 Checks after installation:
 
-1. Content > Del001 > Translation Manager opens and shows "Translation Manager 0.4.0" at the bottom of the page.
+1. Del001 > Translation Manager opens and shows "Translation Manager 0.4.0" at the bottom of the page.
 2. The Magento cron is running: an indexing run started from the screen reaches **Done**.
 3. A test override appears in the store, then disappears once removed.
 
-Update and rollback: [v040/UPDATE_ROLLBACK.md](v040/UPDATE_ROLLBACK.md). Three points not to miss: clear `generated/code` and `generated/metadata` before `setup:upgrade`, save the restricted roles again, and delete the old `js-translation.json` files before redeploying ([v040/CHANGES.md](v040/CHANGES.md#updating-an-existing-site)).
+From 0.4.0: [v050/CHANGES.md](v050/CHANGES.md#updating-from-040). From 0.3.4, update and rollback: [v040/UPDATE_ROLLBACK.md](v040/UPDATE_ROLLBACK.md). Three points not to miss: clear `generated/code` and `generated/metadata` before `setup:upgrade`, save the restricted roles again, and delete the old `js-translation.json` files before redeploying ([v040/CHANGES.md](v040/CHANGES.md#updating-an-existing-site)).
 
 Uninstallation has not been tested. Back up the `del001_tm_*` tables before removing the module.
 
 ## Permissions
 
-In the role tree, under **Content > Translation Manager**:
+In the role tree, under **Del001 menu > Translation Manager** (ticking a permission also ticks the menu):
 
 | Resource `Del001_TranslationManager::` | Gives access to |
 |---|---|
@@ -164,7 +164,7 @@ Measurements, known limits and what has not been tested: [v040/TEST_REPORT.md](v
 |---|---|---|
 | Tasks stay queued | Cron stopped | `bin/magento cron:install`, or `del001:translation:jobs` to unblock them |
 | Task failed with "Worker interrupted" | Process stopped: no news for an hour | Read the logs, then preview again and restart |
-| A restricted account loops on `admin/denied` | Role saved before 0.4.0 | Save the role again with **Content** ticked |
+| A restricted account loops on `admin/denied` | The role lacks the menu that contains Translation Manager | Save the role again with **Del001 menu** ticked |
 | 409 "Another Translation Manager operation is running" | Lock held by another operation | Wait for it to finish, check the running tasks and commands |
 | 409 `TEMPORARY_STORAGE_FULL` | Temporary quota reached | Maintenance link, or wait one hour |
 | 413 | Read too large | Limit it to one Store View |

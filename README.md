@@ -37,20 +37,23 @@ Tested with the Luma theme. Hyvä and Adobe Commerce are not tested. Results and
 
 ## Installation
 
-1. Download the repository ZIP and copy its content to `app/code/Del001/TranslationManager`. With a `git clone`, delete the `qa/` folder: `setup:di:compile` fails on it.
-2. Install:
+1. Install [Del001 Core](https://github.com/nmarcy-del/m2-modules-core) 1.0, which provides the shared **Del001** menu: copy its content to `app/code/Del001/Core`, unless another Del001 module already installed it.
+2. Download the repository ZIP and copy its content to `app/code/Del001/TranslationManager`. With a `git clone`, delete the `qa/` folder: `setup:di:compile` fails on it.
+3. Install:
 
    ```bash
-   bin/magento module:enable Del001_TranslationManager
+   bin/magento module:enable Del001_Core Del001_TranslationManager
    bin/magento setup:upgrade
    bin/magento setup:di:compile
    bin/magento setup:static-content:deploy <locales>   # production mode
    bin/magento cache:flush
    ```
 
-3. Open **Content > Del001 > Translation Manager**.
+4. Open **Del001 > Translation Manager**.
 
 The Magento cron must be running: it processes imports, exports and indexes. The interface is already compiled, Node is not needed.
+
+**Updating from 0.4.0**: install Del001 Core first: see [the procedure](docs/v050/CHANGES.md#updating-from-040).
 
 **Updating from 0.3.4**: follow [the procedure](docs/v040/UPDATE_ROLLBACK.md). Clear the compiled classes before `setup:upgrade`, then save the restricted admin roles again.
 
@@ -61,7 +64,7 @@ The Magento cron must be running: it processes imports, exports and indexes. The
 | Fix, import or export texts | [User guide](docs/USER_GUIDE.md) |
 | Install, operate, troubleshoot or develop | [Technical guide](docs/TECHNICAL_GUIDE.md) |
 | Update or roll back | [Update and rollback](docs/v040/UPDATE_ROLLBACK.md) |
-| Know what changed, what is tested and what is not | [Changes](docs/v040/CHANGES.md), [test report](docs/v040/TEST_REPORT.md) |
+| Know what changed, what is tested and what is not | [Changes since 0.4.0](docs/v050/CHANGES.md), [changes in 0.4.0](docs/v040/CHANGES.md), [test report](docs/v040/TEST_REPORT.md) |
 | Call the export over HTTP | [Export contract](docs/v034/API_EXPORT.md) |
 
 The other documents in `docs/v031/` to `docs/v034/` and `docs/v040/LOT_*` are historical, and `docs/JOURNAL_REPRISE.md` is the maintainers' work log. They are in French.

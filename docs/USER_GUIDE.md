@@ -15,7 +15,7 @@ For anyone who fixes, imports or exports texts from the Magento admin panel. Ver
 
 ## The basics
 
-Open the screen from **Content > Del001 > Translation Manager**. It lists the texts found in Magento, its modules and its themes, with their translation in one Store View. It is displayed in the language of your admin account, in English or French.
+Open the screen from **Del001 > Translation Manager**. It lists the texts found in Magento, its modules and its themes, with their translation in one Store View. It is displayed in the language of your admin account, in English or French.
 
 To change a text:
 
