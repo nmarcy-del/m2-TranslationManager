@@ -46,7 +46,9 @@
 
 - Recette finale avant publication (23/12/2026), avec l'archive `git archive` de `d8a9a64` : installation, compilation et parcours Chromium `en_US` et `fr_FR` PASS sur la 2.4.8 en production, la 2.4.6 et la 2.4.9. Les trois instances ont été remises comme avant (base et fichiers comparés à la sauvegarde). Scripts : `backups/tm040-scripts/version/` (`r.sh`, `db.sh`, `clean.php`, `nav.cjs`), qui marchent avec ou sans 2FA.
 
-**Prochaine étape** : publication de la 0.4.0. Nathan fusionne `develop` dans `master`, pose l'étiquette `v0.4.0` et pousse ; Bis rédige les notes de version en anglais ; Nathan règle la description et les sujets du dépôt GitHub. Ensuite, lot 2, en commençant par l'alerte sur les surcharges dormantes. Cible : Luma ; Hyvä hors périmètre et non testé.
+- **0.4.0 publiée le 23/12/2026** : étiquette `v0.4.0` et `master` sur `1d54f08`, release GitHub en ligne. ZIP public conforme au manifeste, README et liens vérifiés en ligne.
+
+**Prochaine étape** : lot 2, à confirmer par Nathan, en commençant par l'alerte sur les surcharges dormantes (Store View qui change de thème ou de langue). Réglages GitHub à vérifier : branche par défaut `master`, description et sujets. Cible : Luma ; Hyvä hors périmètre et non testé.
 
 **Piège** : la première visite de la boutique génère `js-translation.json` et rend l'index périmé, ce qui est normal.
 
