@@ -44,11 +44,13 @@
 - Documentation en vigueur et captures en anglais ; documents historiques et ce journal laissés en français (décision de Nathan).
 - Constat sur `m2-AdminUiColorTheme` (lecture du code, non testé) : textes du studio de thème en anglais, mais pas de dossier `i18n/`, et le bundle appelle `t("…")`, que Magento ne devrait pas repérer pour `js-translation.json`. Non corrigé.
 
-**Prochaine étape** : à confirmer par Nathan. Cible : Luma ; Hyvä hors périmètre et non testé. Plus de recette prévue avant publication de la 0.4.0.
+- Recette finale avant publication (23/12/2026), avec l'archive `git archive` de `d8a9a64` : installation, compilation et parcours Chromium `en_US` et `fr_FR` PASS sur la 2.4.8 en production, la 2.4.6 et la 2.4.9. Les trois instances ont été remises comme avant (base et fichiers comparés à la sauvegarde). Scripts : `backups/tm040-scripts/version/` (`r.sh`, `db.sh`, `clean.php`, `nav.cjs`), qui marchent avec ou sans 2FA.
+
+**Prochaine étape** : publication de la 0.4.0. Nathan fusionne `develop` dans `master`, pose l'étiquette `v0.4.0` et pousse ; Bis rédige les notes de version en anglais ; Nathan règle la description et les sujets du dépôt GitHub. Ensuite, lot 2, en commençant par l'alerte sur les surcharges dormantes. Cible : Luma ; Hyvä hors périmètre et non testé.
 
 **Piège** : la première visite de la boutique génère `js-translation.json` et rend l'index périmé, ce qui est normal.
 
-**Non testé** : droits `edit`, `index` ou `maintenance` isolés, stratégie JS « embedded », client connecté dans un navigateur, GraphQL et SOAP (sans surcharges), Magento 2.4.5, PHP 8.1, mode production ailleurs que sur la 2.4.8.
+**Non testé** : droits `edit`, `index` ou `maintenance` isolés, stratégie JS « embedded », client connecté dans un navigateur, GraphQL et SOAP (sans surcharges), Magento 2.4.5, PHP 8.1, mode production ailleurs que sur la 2.4.8, interface traduite sur la 2.4.7.
 
 **Reporté** : rapport CSV comparatif ; association des colonnes `locale@store_code` (recompilation de l'UI) ; réutiliser un instantané encore valide si le quota gêne (environ 50 lectures directes par heure).
 

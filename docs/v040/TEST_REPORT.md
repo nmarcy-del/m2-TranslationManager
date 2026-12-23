@@ -39,12 +39,13 @@ Environment, unless stated otherwise: Magento Open Source 2.4.8, PHP 8.4, MariaD
 | Checkboxes of the list, in Chromium: present with the export permission, absent without it, "Columns" menu unchanged | PASS |
 | Removing an override on the screen: "Override removed" message, original translation back in the list | PASS |
 | Interface in English (`en_US` account) and in French (`fr_FR` account), in Chromium on 2.4.8, 23 December 2026: list, override saved then removed, CSV tab, task history, comparison. In English, also the import check and the export preview | PASS, console without errors |
+| Package built by `git archive` from `develop` (the content of the GitHub ZIP), 23 December 2026: `setup:upgrade`, `setup:di:compile`, then the same Chromium run with an `en_US` and an `fr_FR` account, on 2.4.8 in production mode, 2.4.6 and 2.4.9 in `default` mode | PASS, console without errors. Some first attempts failed before the module was reached or on a lost network response (Magento sign-in on an instance just started, connection cut in the test browser) and passed when repeated |
 | `node --test ui/tests/*.mjs` | PASS, 53/53 |
 | `php qa/regressions_v040.php`, `php qa/snapshots_v040.php` | PASS |
 
 ## Magento versions (22 December 2026)
 
-Same tests on four Open Source instances, `default` mode, Luma theme, Redis sessions. The three other instances were then restored to their previous state. These runs predate the translation of the interface.
+Same tests on four Open Source instances, `default` mode, Luma theme, Redis sessions. The three other instances were then restored to their previous state. These runs predate the translation of the interface, which was then checked on 2.4.6, 2.4.8 and 2.4.9 (see above).
 
 | Check | 2.4.6, PHP 8.2, MariaDB 10.6 | 2.4.7, PHP 8.3, MariaDB 10.6 | 2.4.8, PHP 8.4, MariaDB 11.4 | 2.4.9, PHP 8.5, MariaDB 11.8 |
 |---|---|---|---|---|
@@ -97,4 +98,4 @@ The real Store View tested has about 10,000 keys. The higher levels replicate th
 
 ## Not tested
 
-Redesigned interface: Firefox and Safari, screen reader, "edit", "index" or "maintenance" roles on their own. Translated interface on Magento 2.4.6, 2.4.7 and 2.4.9. Magento 2.4.5, Adobe Commerce, PHP 8.1; production mode, real cron run and volumes on versions other than 2.4.8; browser rendering for a logged-in customer, SOAP and GraphQL APIs (without overrides); CSP in blocking mode; sessions in files or in the database.
+Redesigned interface: Firefox and Safari, screen reader, "edit", "index" or "maintenance" roles on their own. Translated interface on Magento 2.4.7. Magento 2.4.5, Adobe Commerce, PHP 8.1; production mode, real cron run and volumes on versions other than 2.4.8; browser rendering for a logged-in customer, SOAP and GraphQL APIs (without overrides); CSP in blocking mode; sessions in files or in the database.
