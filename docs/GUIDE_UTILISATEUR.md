@@ -111,7 +111,7 @@ Entre deux langues différentes, presque tout diffère par la valeur : c'est att
 
 Onglet **CSV**, puis **Importer**.
 
-![Choix du fichier à importer](images/importer.jpg)
+![Vérification avant import](images/importer.jpg)
 
 ### Préparer le fichier
 

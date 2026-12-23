@@ -38,6 +38,8 @@
 
 - Aller-retour 0.4.0 → 0.3.4 → 0.4.0 en mode production sur la 2.4.8 : PASS, après correction de la procédure (`docs/v040/UPDATE_ROLLBACK.md`) : vider `generated/code` et `generated/metadata` avant `setup:upgrade`. Aucun changement de code. Scripts `prod.sh` et `fr.sh` dans `backups/tm040-scripts/maj/`. Instance remise comme avant.
 
+- README refait pour la publication (lien Buy Me a Coffee, captures au thème natif). Les captures ont révélé un blocage de l'export, corrigé et recompilé ; bundle installé sur la 2.4.8. Pour les refaire : `backups/tm040-scripts/captures/` (`demo.php set`, `nav_account.php create`, `shots.cjs`, puis `delete` et `clean`).
+
 **Prochaine étape** : à confirmer par Nathan. Cible : Luma ; Hyvä hors périmètre et non testé. Plus de recette prévue avant publication de la 0.4.0.
 
 **Piège** : la première visite de la boutique génère `js-translation.json` et rend l'index périmé, ce qui est normal.
